@@ -1381,6 +1381,14 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
 \t\t"sequence_id": 13,
 \t},
+\t{
+\t\t"name": "expense",
+\t\t"logo": "/assets/hrms/images/expenses-logo.svg",
+\t\t"title": "Expense",
+\t\t"route": "/desk/expenses",
+\t\t"has_permission": "hrms.hr.utils.check_app_permission",
+\t\t"sequence_id": 14,
+\t},
 ]""",
         "HRMS hooks: rename Frappe HR to HR & Payroll"
     )

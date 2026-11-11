@@ -43,6 +43,14 @@ add_to_apps_screen = [
 		"has_permission": "hrms.hr.utils.check_app_permission",
 		"sequence_id": 13,
 	},
+	{
+		"name": "expense",
+		"logo": "/assets/hrms/images/expenses-logo.svg",
+		"title": "Expense",
+		"route": "/desk/expenses",
+		"has_permission": "hrms.hr.utils.check_app_permission",
+		"sequence_id": 14,
+	},
 ]
 
 # Includes in <head>

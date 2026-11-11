@@ -1,0 +1,20 @@
+{
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/apps/frappe",
+    "${workspaceFolder}/apps/erpnext"
+  ],
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}/apps/frappe",
+    "${workspaceFolder}/apps/erpnext"
+  ],
+  "files.associations": {
+    "*.json": "jsonc"
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/backups": true,
+    "**/logs": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+    "frappe": {
+        "resolution": {
+            "commit_hash": null,
+            "branch": null
+        },
+        "required": [],
+        "idx": 1,
+        "version": "15.126.0"
+    },
+    "erpnext": {
+        "is_repo": true,
+        "resolution": {
+            "commit_hash": "e5cde8c4b9e3f7f567a92ca3e65fd411402b89ce",
+            "branch": "v15.124.5"
+        },
+        "required": [],
+        "idx": 2,
+        "version": "15.124.5"
+    }
+}

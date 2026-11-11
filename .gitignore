@@ -1,0 +1,38 @@
+# Environment credentials & secrets
+.env
+.env.*
+!.env.example
+
+# macOS metadata
+.DS_Store
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node & frontend dependencies
+node_modules/
+dist/
+build/
+
+# Backups & site uploads
+backups/*
+!backups/.gitkeep
+logs/*
+!logs/.gitkeep
+sites/*
+!sites/.gitkeep
+!sites/common_site_config.json
+!sites/apps.txt
+!sites/apps.json
+
+# IDE configurations
+.idea/
+*.swp
+*.swo
+

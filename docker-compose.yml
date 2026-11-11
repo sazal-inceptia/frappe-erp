@@ -1,0 +1,452 @@
+# ====================================================================
+# Docker Compose Architecture for Frappe + ERPNext (PostgreSQL Engine)
+# ====================================================================
+# Multi-container enterprise topology with PostgreSQL as the primary
+# and only database. Consists of 14 dedicated services.
+# ====================================================================
+
+services:
+  # ------------------------------------------------------------------
+  # 1. DATABASE SERVICE (PostgreSQL 15+)
+  # ------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: frappe_db
+    restart: unless-stopped
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?No PostgreSQL password configured}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+      - ./config/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./config/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -p 5432 -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 2. REDIS CACHE SERVICE
+  # ------------------------------------------------------------------
+  redis-cache:
+    image: redis:7-alpine
+    container_name: frappe_redis_cache
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_cache_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 3. REDIS QUEUE SERVICE (Persistent)
+  # ------------------------------------------------------------------
+  redis-queue:
+    image: redis:7-alpine
+    container_name: frappe_redis_queue
+    restart: unless-stopped
+    command: redis-server --appendonly yes --save 900 1
+    volumes:
+      - redis_queue_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - frappe_net
+    
+
+  # ------------------------------------------------------------------
+  # 4. REDIS SOCKETIO SERVICE
+  # ------------------------------------------------------------------
+  redis-socketio:
+    image: redis:7-alpine
+    container_name: frappe_redis_socketio
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no
+    volumes:
+      - redis_socketio_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 5. CONFIGURATOR (One-Shot Bench Configuration)
+  # ------------------------------------------------------------------
+  configurator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_configurator
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+      redis-socketio:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      REDIS_CACHE: redis://redis-cache:6379
+      REDIS_QUEUE: redis://redis-queue:6379
+      REDIS_SOCKETIO: redis://redis-socketio:6379
+      SOCKETIO_PORT: 9000
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command:
+      - bash
+      - -c
+      - |
+        echo "==> Configuring common_site_config.json for PostgreSQL & Redis..."
+        mkdir -p /home/frappe/frappe-bench/sites/assets
+        bench set-config -g db_host db
+        bench set-config -gp db_port 5432
+        bench set-config -g db_type postgres
+        bench set-config -g redis_cache redis://redis-cache:6379
+        bench set-config -g redis_queue redis://redis-queue:6379
+        bench set-config -g redis_socketio redis://redis-socketio:6379
+        bench set-config -gp socketio_port 9000
+        echo "==> Copying static and compiled assets..."
+        cp -rn /home/frappe/frappe-bench/assets/. /home/frappe/frappe-bench/sites/assets/ 2>/dev/null || true
+        cp -rn /home/frappe/frappe-bench/apps/frappe/frappe/public /home/frappe/frappe-bench/sites/assets/frappe 2>/dev/null || true
+        cp -rn /home/frappe/frappe-bench/apps/erpnext/erpnext/public /home/frappe/frappe-bench/sites/assets/erpnext 2>/dev/null || true
+        cp -rn /home/frappe/frappe-bench/apps/hrms/hrms/public /home/frappe/frappe-bench/sites/assets/hrms 2>/dev/null || true
+        echo "==> Configuration complete."
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 6. SITE CREATION / INITIALIZATION SERVICE (One-Shot)
+  # ------------------------------------------------------------------
+  site-init:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_site_init
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-}
+      DB_USER: ${DB_USER:-}
+      DB_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["/home/frappe/frappe-bench/scripts/create-site.sh"]
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 7. BACKEND APPLICATION SERVICE (Gunicorn WSGI)
+  # ------------------------------------------------------------------
+  backend:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_backend
+    restart: unless-stopped
+    working_dir: /home/frappe/frappe-bench/sites
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      site-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command:
+      - gunicorn
+      - -b
+      - 0.0.0.0:8000
+      - -w
+      - "${GUNICORN_WORKERS:-2}"
+      - -t
+      - "120"
+      - frappe.app:application
+      - --preload
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -H 'Host: ${SITE_NAME:-erp.localhost}' http://localhost:8000/api/method/frappe.ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 8. WEBSOCKET SERVICE (Socket.io Realtime)
+  # ------------------------------------------------------------------
+  websocket:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_websocket
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      redis-socketio:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf 'http://localhost:9000/socket.io/?EIO=4&transport=polling' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 9. WORKER DEFAULT (Background Job Queue)
+  # ------------------------------------------------------------------
+  worker-default:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_worker_default
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      site-init:
+        condition: service_completed_successfully
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["bench", "worker", "--queue", "default"]
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 10. WORKER SHORT (Quick Background Jobs)
+  # ------------------------------------------------------------------
+  worker-short:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_worker_short
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      site-init:
+        condition: service_completed_successfully
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["bench", "worker", "--queue", "short"]
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 11. WORKER LONG (Long-running Reports / Batch Jobs)
+  # ------------------------------------------------------------------
+  worker-long:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_worker_long
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      site-init:
+        condition: service_completed_successfully
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["bench", "worker", "--queue", "long"]
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 12. SCHEDULER SERVICE (Periodic Cron Tasks)
+  # ------------------------------------------------------------------
+  scheduler:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_scheduler
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      site-init:
+        condition: service_completed_successfully
+      redis-queue:
+        condition: service_healthy
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command: ["bench", "schedule"]
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 13. FRONTEND / NGINX REVERSE PROXY
+  # ------------------------------------------------------------------
+  frontend:
+    image: nginx:alpine
+    container_name: frappe_frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+      - "${FRONTEND_SSL_PORT:-443}:443"
+    depends_on:
+      - backend
+      - websocket
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./config/nginx/ssl:/etc/nginx/ssl:ro
+      - sites_data:/var/www/html/sites:ro
+      - ./apps:/home/frappe/frappe-bench/apps:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - frappe_net
+
+  # ------------------------------------------------------------------
+  # 14. AUTOMATED BACKUP SERVICE
+  # ------------------------------------------------------------------
+  backup:
+    image: frappe-erpnext-postgres:v16
+    container_name: frappe_backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      site-init:
+        condition: service_completed_successfully
+    environment:
+      SITE_NAME: ${SITE_NAME:-erp.localhost}
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - sites_data:/home/frappe/frappe-bench/sites:ro
+      - ./backups:/home/frappe/frappe-bench/backups
+      - ./logs:/home/frappe/frappe-bench/logs
+      - ./scripts:/home/frappe/frappe-bench/scripts:ro
+    command:
+      - bash
+      - -c
+      - |
+        echo "==> Automated Backup Service initialized (Schedule: ${BACKUP_CRON:-0 2 * * *})"
+        while true; do
+          # Sleep 24 hours between routine daily backups
+          sleep 86400 &
+          wait $$!
+          echo "==> Executing daily scheduled backup..."
+          /home/frappe/frappe-bench/scripts/backup.sh || echo "WARNING: Scheduled backup encountered an issue."
+        done
+    networks:
+      - frappe_net
+
+# ====================================================================
+# NETWORKS & VOLUMES
+# ====================================================================
+networks:
+  frappe_net:
+    driver: bridge
+
+volumes:
+  postgresql_data:
+    driver: local
+  redis_cache_data:
+    driver: local
+  redis_queue_data:
+    driver: local
+  redis_socketio_data:
+    driver: local
+  sites_data:
+    driver: local

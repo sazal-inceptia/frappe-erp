@@ -12,6 +12,25 @@ frappe.listview_settings["Attendance"] = {
 	},
 	onload: function (list_view) {
 		let me = this;
+
+		if (frappe.model.can_import("Attendance") || frappe.perm.has_perm("Attendance", 0, "create")) {
+			const open_import = function () {
+				if (list_view.open_import_dialog) {
+					list_view.open_import_dialog();
+				} else {
+					frappe.require("data_import_tools.bundle.js", () => {
+						frappe.data_import.open_data_import_dialog({
+							reference_doctype: "Attendance",
+							import_type: "Insert New Records",
+						});
+					});
+				}
+			};
+
+			list_view.page.add_menu_item(__("Import Attendance Data"), open_import);
+			list_view.page.add_inner_button(__("Import Attendance Data"), open_import);
+		}
+
 		if (frappe.perm.has_perm("Attendance", 0, "create")) {
 			list_view.page.add_inner_button(__("Mark Attendance"), function () {
 				let first_day_of_month = moment().startOf("month");

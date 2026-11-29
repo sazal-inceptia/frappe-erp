@@ -68,3 +68,22 @@ frappe.ui.form.on("Task", {
 		frm.doc.project && frappe.model.remove_from_locals("Project", frm.doc.project);
 	},
 });
+
+frappe.ui.form.on("Task Checklist Item", {
+	completed: function (frm, cdt, cdn) {
+		let row = locals[cdt][cdn];
+		if (row.completed) {
+			frappe.model.set_value(cdt, cdn, "completed_by", frappe.session.user);
+			frappe.model.set_value(cdt, cdn, "completed_on", frappe.datetime.now_datetime());
+		} else {
+			frappe.model.set_value(cdt, cdn, "completed_by", "");
+			frappe.model.set_value(cdt, cdn, "completed_on", "");
+		}
+
+		if (frm.doc.checklist && frm.doc.checklist.length) {
+			let done = frm.doc.checklist.filter((item) => item.completed).length;
+			let pct = Math.round((done / frm.doc.checklist.length) * 100);
+			frm.set_value("progress", pct);
+		}
+	},
+});

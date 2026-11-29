@@ -84,6 +84,14 @@ add_to_apps_screen = [
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 9,
 	},
+	{
+		"name": "task-management",
+		"logo": "/assets/erpnext/images/task-management-logo.svg",
+		"title": "Task Management",
+		"route": "/desk/task-management",
+		"has_permission": "erpnext.check_app_permission",
+		"sequence_id": 10,
+	},
 ]
 
 # Modules that are only accessible via code and not via the UI. These modules are not shown in the sidebar or in the modules list.

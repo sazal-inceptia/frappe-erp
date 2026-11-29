@@ -1,0 +1,180 @@
+{
+ "app": "erpnext",
+ "charts": [
+  {
+   "chart_name": "Project Summary",
+   "label": "Task Status Overview"
+  }
+ ],
+ "content": "[{\"id\":\"card_non_completed\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Non Completed Tasks\",\"col\":4}},{\"id\":\"card_timesheet\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Timesheet Working Hours\",\"col\":4}},{\"id\":\"card_open_prj\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Projects\",\"col\":4}},{\"id\":\"shortcut_all_tasks\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"All Tasks\",\"col\":3}},{\"id\":\"shortcut_kanban\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task Kanban\",\"col\":3}},{\"id\":\"shortcut_calendar\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task Calendar\",\"col\":3}},{\"id\":\"shortcut_timesheet\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timesheet\",\"col\":3}},{\"id\":\"tasks_card\",\"type\":\"card\",\"data\":{\"card_name\":\"Tasks & Views\",\"col\":6}},{\"id\":\"reports_card\",\"type\":\"card\",\"data\":{\"card_name\":\"Task Productivity Reports\",\"col\":6}}]",
+ "creation": "2026-11-29 13:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "list-todo",
+ "idx": 10,
+ "is_hidden": 0,
+ "label": "Task Management",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tasks & Views",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "All Tasks",
+   "link_count": 0,
+   "link_to": "Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Task Board (Kanban)",
+   "link_count": 0,
+   "link_to": "Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Task Categories",
+   "link_count": 0,
+   "link_to": "Task Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Projects",
+   "link_count": 0,
+   "link_to": "Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Timesheet",
+   "link_count": 0,
+   "link_to": "Timesheet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Task Productivity Reports",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Delayed Tasks Summary",
+   "link_count": 0,
+   "link_to": "Delayed Tasks Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Task-wise Timeline",
+   "link_count": 0,
+   "link_to": "Task-wise Timeline",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Daily Timesheet Summary",
+   "link_count": 0,
+   "link_to": "Daily Timesheet Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-11-29 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Projects",
+ "name": "Task Management",
+ "number_cards": [
+  {
+   "label": "Non Completed Tasks",
+   "number_card_name": "Non Completed Tasks"
+  },
+  {
+   "label": "Timesheet Working Hours",
+   "number_card_name": "Timesheet Working Hours"
+  },
+  {
+   "label": "Open Projects",
+   "number_card_name": "Open Projects"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 12.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "icon": "list-todo",
+   "label": "All Tasks",
+   "link_to": "Task",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "Kanban",
+   "icon": "kanban",
+   "kanban_board": "Task Status",
+   "label": "Task Kanban",
+   "link_to": "Task",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "Calendar",
+   "icon": "calendar",
+   "label": "Task Calendar",
+   "link_to": "Task",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "icon": "clock",
+   "label": "Timesheet",
+   "link_to": "Timesheet",
+   "type": "DocType"
+  }
+ ],
+ "sidebar_items": [],
+ "title": "Task Management"
+}

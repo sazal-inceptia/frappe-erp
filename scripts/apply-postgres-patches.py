@@ -1329,6 +1329,14 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"has_permission": "erpnext.check_app_permission",
 \t\t"sequence_id": 9,
 \t},
+\t{
+\t\t"name": "task-management",
+\t\t"logo": "/assets/erpnext/images/task-management-logo.svg",
+\t\t"title": "Task Management",
+\t\t"route": "/desk/task-management",
+\t\t"has_permission": "erpnext.check_app_permission",
+\t\t"sequence_id": 10,
+\t},
 ]""",
         "ERPNext hooks: rename to Inventory and add CRM to apps screen"
     )
@@ -1355,7 +1363,7 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"route": app_home,
 \t\t"setup_wizard_text": "Let's build a workplace your team will love.",
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
-\t\t"sequence_id": 10,
+\t\t"sequence_id": 11,
 \t},
 \t{
 \t\t"name": "recruitment",
@@ -1363,7 +1371,7 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"title": "Recruitment",
 \t\t"route": "/desk/recruitment",
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
-\t\t"sequence_id": 11,
+\t\t"sequence_id": 12,
 \t},
 \t{
 \t\t"name": "performance",
@@ -1371,7 +1379,7 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"title": "Performance",
 \t\t"route": "/desk/performance",
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
-\t\t"sequence_id": 12,
+\t\t"sequence_id": 13,
 \t},
 \t{
 \t\t"name": "payroll",
@@ -1379,7 +1387,7 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"title": "Payroll",
 \t\t"route": "/desk/payroll",
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
-\t\t"sequence_id": 13,
+\t\t"sequence_id": 14,
 \t},
 \t{
 \t\t"name": "expense",
@@ -1387,7 +1395,7 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
 \t\t"title": "Expense",
 \t\t"route": "/desk/expenses",
 \t\t"has_permission": "hrms.hr.utils.check_app_permission",
-\t\t"sequence_id": 14,
+\t\t"sequence_id": 15,
 \t},
 ]""",
         "HRMS hooks: rename Frappe HR to HR & Payroll"

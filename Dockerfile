@@ -23,6 +23,7 @@ WORKDIR /home/frappe/frappe-bench
 
 # Verify and ensure psycopg2-binary and print_designer deps are present in the bench virtual environment
 RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple \
     psycopg2-binary \
     "PyQRCode~=1.2.1" \
     "pypng~=0.20220715.0" \

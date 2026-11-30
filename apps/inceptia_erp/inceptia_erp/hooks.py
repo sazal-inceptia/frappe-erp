@@ -5,10 +5,12 @@ app_description = "Commercial extensions for Inceptia ERP"
 app_email = "engineering@inceptia.tech"
 app_license = "GPL-3.0"
 
+app_logo_url = "/assets/inceptia_erp/images/inceptia-logo.svg"
+
 add_to_apps_screen = [
 	{
 		"name": "inceptia_erp",
-		"logo": "/assets/erpnext/images/erpnext-logo.svg",
+		"logo": "/assets/inceptia_erp/images/inceptia-logo.svg",
 		"title": "Inceptia Executive",
 		"route": "/desk/inceptia-executive",
 		"sequence_id": 1,

@@ -392,7 +392,9 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - frappe_net
+      frappe_net:
+        aliases:
+          - ${SITE_NAME:-erp.localhost}
 
   # ------------------------------------------------------------------
   # 14. AUTOMATED BACKUP SERVICE

@@ -4,8 +4,17 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def after_install():
+	from inceptia_erp.branding import setup_inceptia_branding
+	from inceptia_erp.print_formats import setup_inceptia_print_formats
+	from inceptia_erp.tax_setup import setup_inceptia_tax_defaults
+	from inceptia_erp.workflows import setup_inceptia_workflows
+
 	setup_task_checklist_field()
 	setup_executive_dashboard_and_workspace()
+	setup_inceptia_tax_defaults()
+	setup_inceptia_print_formats()
+	setup_inceptia_workflows()
+	setup_inceptia_branding()
 	frappe.db.commit()
 
 

@@ -17,5 +17,20 @@ if [[ -d "/home/frappe/frappe-bench/apps/frappe" && -d "/home/frappe/frappe-benc
     fi
 fi
 
+# Register mounted apps (e.g., hrms) on the bench Python path if not installed in venv
+if [[ -d "/home/frappe/frappe-bench/apps" ]]; then
+    for sp in /home/frappe/frappe-bench/env/lib/python*/site-packages; do
+        if [[ -d "${sp}" && -w "${sp}" ]]; then
+            : > "${sp}/local_apps.pth"
+            for app_dir in /home/frappe/frappe-bench/apps/*; do
+                app_name="$(basename "${app_dir}")"
+                if [[ -d "${app_dir}/${app_name}" && ! -d "${sp}/${app_name}" ]]; then
+                    echo "${app_dir}" >> "${sp}/local_apps.pth"
+                fi
+            done
+        fi
+    done
+fi
+
 exec "$@"
 

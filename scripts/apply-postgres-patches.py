@@ -1436,6 +1436,100 @@ ZERO_DATE_NE = re.compile(r"""(?:!=|<>|is not)\s*['"]0000-00-00['"]""", flags=re
         "Frappe boot.py: iterate through all items in add_to_apps_screen"
     )
 
+    stock_controller_py = os.path.join(BENCH_DIR, "apps/erpnext/erpnext/controllers/stock_controller.py")
+    patch_file(
+        stock_controller_py,
+        "from frappe.query_builder.functions import Count, Sum",
+        "from frappe.query_builder.functions import Count, Max, Sum",
+        "ERPNext stock_controller.py: import Max for PostgreSQL GROUP BY compatibility"
+    )
+    patch_file(
+        stock_controller_py,
+        ".select(Sum(lcv_item.applicable_charges), lcv_item.cost_center)",
+        ".select(Sum(lcv_item.applicable_charges), Max(lcv_item.cost_center))",
+        "ERPNext stock_controller.py: aggregate cost_center in set_landed_cost_voucher_amount"
+    )
+
+    budget_variance_py = os.path.join(BENCH_DIR, "apps/erpnext/erpnext/accounts/report/budget_variance_report/budget_variance_report.py")
+    patch_file(
+        budget_variance_py,
+        "\t\t.groupby(gle.name)\n\t\t.orderby(gle.fiscal_year)",
+        "\t\t.groupby(gle.name, budget[budget_against])\n\t\t.orderby(gle.fiscal_year)",
+        "ERPNext budget_variance_report.py: include budget[budget_against] in GROUP BY"
+    )
+
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/lending/lending/loan_management/report/past_cashflow_report/past_cashflow_report.py"),
+        "\t\t.groupby(tlr.against_loan)\n\t\t.orderby(tlr.against_loan)",
+        "\t\t.groupby(tlr.against_loan, tlr.applicant, tlr.loan_product)\n\t\t.orderby(tlr.against_loan)",
+        "Lending past_cashflow_report.py: include applicant and loan_product in GROUP BY"
+    )
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/lending/lending/loan_management/report/alm_audit_report/alm_audit_report.py"),
+        "\t\t.groupby(loan_demand.loan, loan_demand.demand_type, loan_demand.demand_subtype)",
+        "\t\t.groupby(\n\t\t\tloan_demand.loan,\n\t\t\tloan_demand.loan_product,\n\t\t\tloan_demand.demand_type,\n\t\t\tloan_demand.demand_subtype,\n\t\t\tloan_demand.demand_date,\n\t\t)",
+        "Lending alm_audit_report.py: include loan_product and demand_date in GROUP BY"
+    )
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/lending/lending/loan_management/report/applicant_wise_loan_security_exposure/applicant_wise_loan_security_exposure.py"),
+        "\t\t.groupby(lsa.applicant, pledge.loan_security)",
+        "\t\t.groupby(lsa.applicant_type, lsa.applicant, pledge.loan_security)",
+        "Lending applicant_wise_loan_security_exposure.py: include applicant_type in GROUP BY"
+    )
+
+    stock_ageing_py = os.path.join(BENCH_DIR, "apps/erpnext/erpnext/stock/report/stock_ageing/stock_ageing.py")
+    patch_file(
+        stock_ageing_py,
+        "\t\twith frappe.db.unbuffered_cursor():",
+        "\t\tfrom contextlib import nullcontext\n\n\t\tcursor_ctx = nullcontext() if frappe.db.db_type == \"postgres\" else frappe.db.unbuffered_cursor()\n\t\twith cursor_ctx:",
+        "ERPNext stock_ageing.py: avoid nested queries on PostgreSQL named cursor"
+    )
+    patch_file(
+        stock_ageing_py,
+        "\t\treturn sle_query.run(as_dict=True, as_iterator=True)",
+        "\t\treturn sle_query.run(as_dict=True, as_iterator=(frappe.db.db_type != \"postgres\"))",
+        "ERPNext stock_ageing.py: disable as_iterator on PostgreSQL"
+    )
+
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/helpdesk/helpdesk/helpdesk/doctype/hd_service_level_agreement/utils.py"),
+        "        .where(QBSla.enabled == True)",
+        "        .where(QBSla.enabled == 1)",
+        "Helpdesk SLA utils.py: compare enabled to 1 instead of True on PostgreSQL"
+    )
+    helpdesk_doc_api = os.path.join(BENCH_DIR, "apps/helpdesk/helpdesk/api/doc.py")
+    patch_file(
+        helpdesk_doc_api,
+        "        .where(QBDocField.hidden == False)",
+        "        .where(QBDocField.hidden == 0)",
+        "Helpdesk api/doc.py: compare DocField.hidden to 0 on PostgreSQL"
+    )
+    patch_file(
+        helpdesk_doc_api,
+        "        .where(QBCustomField.hidden == False)",
+        "        .where(QBCustomField.hidden == 0)",
+        "Helpdesk api/doc.py: compare Custom Field.hidden to 0 on PostgreSQL"
+    )
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/helpdesk/helpdesk/helpdesk/doctype/hd_ticket/hd_ticket.py"),
+        "        self.key = uuid.uuid4()",
+        "        self.key = str(uuid.uuid4())",
+        "Helpdesk hd_ticket.py: store stringified UUID for psycopg2 compatibility"
+    )
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/helpdesk/helpdesk/api/dashboard.py"),
+        "                    * 100\n                    / Count(\n                        Case().when(sla_resolved_cond, self.ticket.name).else_(None)\n                    )",
+        "                    * 100\n                    / Function(\n                        \"NULLIF\",\n                        Count(\n                            Case().when(sla_resolved_cond, self.ticket.name).else_(None)\n                        ),\n                        0,\n                    )",
+        "Helpdesk api/dashboard.py: guard SLA fulfillment percentage against division by zero on PostgreSQL"
+    )
+
+    patch_file(
+        os.path.join(BENCH_DIR, "apps/helpdesk/helpdesk/api/dashboard.py"),
+        "        query = (\n            frappe.qb.from_(self.ticket)\n            .select(\n                Count(self.ticket.name).as_(\"total_tickets\"),\n                Function(\"DATEDIFF\", self.to_date_next, self.from_date).as_(\"days\"),\n            )\n            .where(base_cond)\n        )\n\n        result = query.run(as_dict=True)\n        total_tickets = result[0].total_tickets or 0\n        days = result[0].days or 1",
+        "        query = (\n            frappe.qb.from_(self.ticket)\n            .select(\n                Count(self.ticket.name).as_(\"total_tickets\"),\n            )\n            .where(base_cond)\n        )\n\n        result = query.run(as_dict=True)\n        total_tickets = result[0].total_tickets or 0\n        days = frappe.utils.date_diff(self.to_date_next, self.from_date) or 1",
+        "Helpdesk api/dashboard.py: compute date_diff in Python to avoid unknown literal overload on PostgreSQL"
+    )
+
     print("=" * 65)
     print(" PostgreSQL compatibility patches check completed.")
     print("=" * 65)

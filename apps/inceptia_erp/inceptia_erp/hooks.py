@@ -1,0 +1,19 @@
+app_name = "inceptia_erp"
+app_title = "Inceptia ERP"
+app_publisher = "Inceptia Technologies Limited"
+app_description = "Commercial extensions for Inceptia ERP"
+app_email = "engineering@inceptia.tech"
+app_license = "GPL-3.0"
+
+add_to_apps_screen = [
+	{
+		"name": "inceptia_erp",
+		"logo": "/assets/erpnext/images/erpnext-logo.svg",
+		"title": "Inceptia Executive",
+		"route": "/desk/inceptia-executive",
+		"sequence_id": 1,
+	}
+]
+
+after_install = "inceptia_erp.install.after_install"
+boot_session = "inceptia_erp.boot.boot_session"

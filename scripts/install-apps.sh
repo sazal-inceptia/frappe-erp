@@ -18,7 +18,7 @@ echo " Installing Applications onto Site: ${SITE_NAME}"
 echo "============================================================"
 
 # List of apps to check and install in correct dependency order
-APPS_ORDER=("payments" "erpnext" "hrms" "webshop")
+APPS_ORDER=("payments" "erpnext" "hrms" "lending" "print_designer" "telephony" "helpdesk" "insights" "webshop" "inceptia_erp")
 
 # Get list of already installed apps on the site
 INSTALLED_APPS=$(bench --site "${SITE_NAME}" list-apps 2>/dev/null || echo "")
@@ -27,8 +27,11 @@ for APP in "${APPS_ORDER[@]}"; do
     if [[ -d "${BENCH_DIR}/apps/${APP}" ]]; then
         # Ensure python editable install is present
         ${BENCH_DIR}/env/bin/pip install -e "${BENCH_DIR}/apps/${APP}" --no-deps >/dev/null 2>&1 || true
-        # Ensure app is registered in sites/apps.txt
+        # Ensure app is registered in sites/apps.txt (handle missing trailing newline)
         if ! grep -qx "${APP}" "${BENCH_DIR}/sites/apps.txt" 2>/dev/null; then
+            if [[ -s "${BENCH_DIR}/sites/apps.txt" ]] && [[ -n "$(tail -c 1 "${BENCH_DIR}/sites/apps.txt")" ]]; then
+                echo "" >> "${BENCH_DIR}/sites/apps.txt"
+            fi
             echo "${APP}" >> "${BENCH_DIR}/sites/apps.txt"
         fi
         # Apply postgres patches

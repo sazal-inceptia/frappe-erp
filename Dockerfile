@@ -21,8 +21,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 USER frappe
 WORKDIR /home/frappe/frappe-bench
 
-# Verify and ensure psycopg2-binary is present in the bench virtual environment
-RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir psycopg2-binary
+# Verify and ensure psycopg2-binary and print_designer deps are present in the bench virtual environment
+RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir \
+    psycopg2-binary \
+    "PyQRCode~=1.2.1" \
+    "pypng~=0.20220715.0" \
+    "python-barcode~=0.15.1" \
+    websockets \
+    distro \
+    "twilio==8.5.0" \
+    "bleach~=6.4.0" \
+    "textblob==0.18.0.post0" \
+    "pandas~=2.3.3" \
+    "SQLAlchemy==2.0.41" \
+    "python-telegram-bot==21.4" \
+    "ibis-framework[duckdb,mysql,sqlite,clickhouse,postgres]~=11.0.0" \
+    "psycopg[binary]"
 
 # Copy helper scripts
 COPY --chown=frappe:frappe scripts/ /home/frappe/frappe-bench/scripts/

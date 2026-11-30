@@ -1,0 +1,19 @@
+{
+ "add_total_row": 1,
+ "creation": "2026-11-30 09:50:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "module": "Inceptia ERP",
+ "name": "Team Productivity",
+ "ref_doctype": "Task",
+ "report_name": "Team Productivity",
+ "report_type": "Script Report",
+ "roles": [
+  {"role": "Projects Manager"},
+  {"role": "Projects User"},
+  {"role": "HR Manager"},
+  {"role": "System Manager"}
+ ]
+}

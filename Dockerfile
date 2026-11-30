@@ -39,7 +39,13 @@ RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir \
     "ibis-framework[duckdb,mysql,sqlite,clickhouse,postgres]~=11.0.0" \
     "psycopg[binary]" \
     "pysocks~=1.7.1" \
-    "xmltodict~=0.15.1"
+    "xmltodict~=0.15.1" \
+    "paytmchecksum~=1.7.0" \
+    "razorpay~=2.0.0" \
+    "stripe~=10.12.0" \
+    "braintree~=4.20.0" \
+    "pycryptodome>=3.18.0,<4.0.0" \
+    "gocardless-pro~=1.22.0"
 
 # Copy helper scripts
 COPY --chown=frappe:frappe scripts/ /home/frappe/frappe-bench/scripts/

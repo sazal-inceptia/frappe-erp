@@ -3,14 +3,9 @@
 import frappe
 
 HIDDEN_SUBMODULE_APPS = {
-	"accounting",
-	"selling",
-	"buying",
-	"stock",
+	"erpnext",
 	"manufacturing",
 	"assets",
-	"projects",
-	"crm",
 	"recruitment",
 	"performance",
 	"payroll",
@@ -20,14 +15,28 @@ HIDDEN_SUBMODULE_APPS = {
 
 CORE_APP_ORDER = {
 	"inceptia_erp": 1,
-	"erpnext": 2,
-	"hrms": 3,
-	"lending": 4,
-	"helpdesk": 5,
-	"insights": 6,
-	"vat_compliance": 7,
-	"print_designer": 8,
+	"accounting": 2,
+	"crm": 3,
+	"selling": 4,
+	"buying": 5,
+	"stock": 6,
+	"projects": 7,
+	"hrms": 8,
+	"lending": 9,
+	"vat_compliance": 10,
+	"helpdesk": 11,
+	"insights": 12,
+	"print_designer": 13,
 	"frappe": 1000,
+}
+
+APP_TITLE_OVERRIDES = {
+	"erpnext": "Core ERP",
+	"selling": "Sales",
+	"buying": "Purchase",
+	"stock": "Inventory",
+	"lending": "Loan Management",
+	"vat_compliance": "VAT Compliance",
 }
 
 APP_ALLOWED_ROLES = {
@@ -38,20 +47,41 @@ APP_ALLOWED_ROLES = {
 		"HR Manager",
 		"Projects Manager",
 	},
-	"erpnext": {
+	"accounting": {
 		"System Manager",
 		"Accounts Manager",
 		"Accounts User",
+	},
+	"crm": {
+		"System Manager",
 		"Sales Manager",
 		"Sales User",
+	},
+	"selling": {
+		"System Manager",
+		"Sales Manager",
+		"Sales User",
+		"Accounts Manager",
+		"Accounts User",
+	},
+	"buying": {
+		"System Manager",
 		"Purchase Manager",
 		"Purchase User",
+		"Accounts Manager",
+		"Accounts User",
+	},
+	"stock": {
+		"System Manager",
 		"Stock Manager",
 		"Stock User",
+		"Purchase Manager",
+		"Sales Manager",
+	},
+	"projects": {
+		"System Manager",
 		"Projects Manager",
 		"Projects User",
-		"Manufacturing Manager",
-		"Manufacturing User",
 	},
 	"hrms": {
 		"System Manager",
@@ -114,17 +144,16 @@ def boot_session(bootinfo):
 	for app in app_data:
 		app_name = app.get("app_name")
 
-		if app_name == "erpnext":
-			app["app_title"] = "Core ERP"
-		elif app_name == "lending":
-			app["app_title"] = "Loan Management"
+		if app_name in APP_TITLE_OVERRIDES:
+			app["app_title"] = APP_TITLE_OVERRIDES[app_name]
+
+		if app_name == "lending":
 			if not app.get("dock"):
 				app["dock"] = [
 					{"link_type": "Sidebar", "link_to": "Loan Management", "url": None, "icon": "wallet-soft", "title": "Loan Management"},
 					{"link_type": "Sidebar", "link_to": "Loan Origination", "url": None, "icon": "quality-seal-soft", "title": "Loan Origination"},
 				]
 		elif app_name == "vat_compliance":
-			app["app_title"] = "VAT Compliance"
 			if not app.get("dock"):
 				app["dock"] = [
 					{"link_type": "Sidebar", "link_to": "VAT Compliance", "url": None, "icon": "receipt-card-soft", "title": "VAT Compliance"},
@@ -173,10 +202,8 @@ def get_apps():
 			continue
 
 		entry = dict(app)
-		if app_name == "erpnext":
-			entry["title"] = "Core ERP"
-		elif app_name == "lending":
-			entry["title"] = "Loan Management"
+		if app_name in APP_TITLE_OVERRIDES:
+			entry["title"] = APP_TITLE_OVERRIDES[app_name]
 
 		filtered.append(entry)
 

@@ -133,3 +133,43 @@ def boot_session(bootinfo):
 			for item in inceptia_sidebar["items"]
 			if not (item.get("link_type") == "Dashboard" and item.get("link_to") == "Inceptia Executive")
 		]
+
+
+@frappe.whitelist()
+def get_apps():
+	"""Return filtered, renamed, and role-scoped apps for SPA Apps switchers (Helpdesk/Insights)."""
+	from frappe.apps import get_apps as _core_get_apps
+
+	user = frappe.session.user
+	user_roles = set(frappe.get_roles(user))
+	is_admin = user == "Administrator" or "System Manager" in user_roles
+
+	filtered = []
+	for app in _core_get_apps() or []:
+		app_name = app.get("name")
+		if app_name in HIDDEN_SUBMODULE_APPS:
+			continue
+
+		allowed_roles = APP_ALLOWED_ROLES.get(app_name)
+		if allowed_roles and not is_admin and not (user_roles & allowed_roles):
+			continue
+
+		entry = dict(app)
+		if app_name == "erpnext":
+			entry["title"] = "Core ERP"
+		elif app_name == "lending":
+			entry["title"] = "Loan Management"
+
+		filtered.append(entry)
+
+	filtered.sort(key=lambda entry: CORE_APP_ORDER.get(entry.get("name"), 100))
+
+	return [
+		{
+			"name": "all_apps",
+			"logo": "/assets/frappe/images/frappe-framework-logo.svg",
+			"title": "All Apps",
+			"route": "/desk",
+		},
+		*filtered,
+	]

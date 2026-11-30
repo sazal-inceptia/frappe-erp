@@ -18,7 +18,7 @@ echo " Installing Applications onto Site: ${SITE_NAME}"
 echo "============================================================"
 
 # List of apps to check and install in correct dependency order
-APPS_ORDER=("payments" "erpnext" "hrms" "lending" "print_designer" "telephony" "helpdesk" "insights" "webshop" "inceptia_erp")
+APPS_ORDER=("payments" "erpnext" "hrms" "lending" "print_designer" "telephony" "helpdesk" "insights" "vat_compliance" "webshop" "inceptia_erp")
 
 # Get list of already installed apps on the site
 INSTALLED_APPS=$(bench --site "${SITE_NAME}" list-apps 2>/dev/null || echo "")

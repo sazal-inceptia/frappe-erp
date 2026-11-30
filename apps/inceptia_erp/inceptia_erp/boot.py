@@ -25,7 +25,8 @@ CORE_APP_ORDER = {
 	"lending": 4,
 	"helpdesk": 5,
 	"insights": 6,
-	"print_designer": 7,
+	"vat_compliance": 7,
+	"print_designer": 8,
 	"frappe": 1000,
 }
 
@@ -78,6 +79,11 @@ APP_ALLOWED_ROLES = {
 		"Accounts Manager",
 		"Projects Manager",
 		"HR Manager",
+	},
+	"vat_compliance": {
+		"System Manager",
+		"Accounts Manager",
+		"Accounts User",
 	},
 	"print_designer": {
 		"System Manager",

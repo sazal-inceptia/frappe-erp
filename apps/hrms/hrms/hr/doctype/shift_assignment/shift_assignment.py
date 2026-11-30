@@ -660,8 +660,8 @@ def get_shift_type(shift_type_name: str) -> dict:
 
 
 def get_shift_timings(shift_type: dict, for_timestamp: datetime) -> tuple:
-	start_time = shift_type.start_time
-	end_time = shift_type.end_time
+	start_time = frappe.utils.to_timedelta(shift_type.start_time)
+	end_time = frappe.utils.to_timedelta(shift_type.end_time)
 
 	shift_actual_start = get_time(
 		datetime.combine(for_timestamp, datetime.min.time())

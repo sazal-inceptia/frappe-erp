@@ -37,7 +37,9 @@ RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir \
     "SQLAlchemy==2.0.41" \
     "python-telegram-bot==21.4" \
     "ibis-framework[duckdb,mysql,sqlite,clickhouse,postgres]~=11.0.0" \
-    "psycopg[binary]"
+    "psycopg[binary]" \
+    "pysocks~=1.7.1" \
+    "xmltodict~=0.15.1"
 
 # Copy helper scripts
 COPY --chown=frappe:frappe scripts/ /home/frappe/frappe-bench/scripts/

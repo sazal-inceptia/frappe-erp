@@ -118,6 +118,18 @@ def boot_session(bootinfo):
 			app["app_title"] = "Core ERP"
 		elif app_name == "lending":
 			app["app_title"] = "Loan Management"
+			if not app.get("dock"):
+				app["dock"] = [
+					{"link_type": "Sidebar", "link_to": "Loan Management", "url": None, "icon": "wallet-soft", "title": "Loan Management"},
+					{"link_type": "Sidebar", "link_to": "Loan Origination", "url": None, "icon": "quality-seal-soft", "title": "Loan Origination"},
+				]
+		elif app_name == "vat_compliance":
+			app["app_title"] = "VAT Compliance"
+			if not app.get("dock"):
+				app["dock"] = [
+					{"link_type": "Sidebar", "link_to": "VAT Compliance", "url": None, "icon": "receipt-card-soft", "title": "VAT Compliance"},
+					{"link_type": "Sidebar", "link_to": "Smart Vat Challan (Beta)", "url": None, "icon": "storefront-soft", "title": "Smart Vat Challan (Beta)"},
+				]
 
 		if app_name in HIDDEN_SUBMODULE_APPS:
 			app["on_apps_screen"] = False

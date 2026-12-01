@@ -21,12 +21,13 @@ CORE_APP_ORDER = {
 	"buying": 5,
 	"stock": 6,
 	"projects": 7,
-	"hrms": 8,
-	"lending": 9,
-	"vat_compliance": 10,
-	"helpdesk": 11,
-	"insights": 12,
-	"print_designer": 13,
+	"tender": 8,
+	"hrms": 9,
+	"lending": 10,
+	"vat_compliance": 11,
+	"helpdesk": 12,
+	"insights": 13,
+	"print_designer": 14,
 	"frappe": 1000,
 }
 
@@ -82,6 +83,13 @@ APP_ALLOWED_ROLES = {
 		"System Manager",
 		"Projects Manager",
 		"Projects User",
+	},
+	"tender": {
+		"System Manager",
+		"Sales Manager",
+		"Sales User",
+		"Purchase Manager",
+		"Purchase User",
 	},
 	"hrms": {
 		"System Manager",
@@ -173,13 +181,53 @@ def boot_session(bootinfo):
 
 	app_data.sort(key=lambda entry: entry.get("sequence_id") or 100)
 
-	inceptia_sidebar = (bootinfo.get("module_sidebars") or {}).get("Inceptia ERP")
-	if inceptia_sidebar and inceptia_sidebar.get("items"):
-		inceptia_sidebar["items"] = [
-			item
-			for item in inceptia_sidebar["items"]
-			if not (item.get("link_type") == "Dashboard" and item.get("link_to") == "Inceptia Executive")
-		]
+	module_sidebars = bootinfo.get("module_sidebars") or {}
+	inceptia_sidebar = module_sidebars.get("Inceptia ERP")
+	if inceptia_sidebar:
+		if inceptia_sidebar.get("workspaces"):
+			inceptia_sidebar["workspaces"] = [
+				w for w in inceptia_sidebar["workspaces"] if w != "Tender Management"
+			]
+		if inceptia_sidebar.get("items"):
+			tender_links = {"Tender Management", "Tender", "Tender Pipeline and Win Loss", "Tender Comparative Statement", "Tender Security Expiry"}
+			inceptia_sidebar["items"] = [
+				item
+				for item in inceptia_sidebar["items"]
+				if not (item.get("link_type") == "Dashboard" and item.get("link_to") == "Inceptia Executive")
+				and item.get("link_to") not in tender_links
+			]
+
+	if "Tender Management" not in module_sidebars:
+		module_sidebars["Tender Management"] = {
+			"name": "Tender Management",
+			"module": "Inceptia ERP",
+			"label": "Tender Management",
+			"app": "inceptia_erp",
+			"header_icon": "quality-seal-soft",
+			"module_onboarding": None,
+			"customized": False,
+			"computed": True,
+			"workspaces": ["Tender Management"],
+			"items": [
+				{"key": "Link|Workspace|Tender Management||", "label": "Home", "link_to": "Tender Management", "link_type": "Workspace", "type": "Link", "icon": "home"},
+				{"key": "Link|DocType|Tender||", "label": "Tender", "link_to": "Tender", "link_type": "DocType", "type": "Link", "icon": "file"},
+				{"key": "tender_reports_hdr", "label": "Reports", "type": "Section Break", "collapsible": 1, "indent": 1},
+				{"key": "Link|Report|Tender Pipeline and Win Loss||", "label": "Tender Pipeline and Win Loss", "link_to": "Tender Pipeline and Win Loss", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Tender"}},
+				{"key": "Link|Report|Tender Comparative Statement||", "label": "Tender Comparative Statement", "link_to": "Tender Comparative Statement", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Tender"}},
+				{"key": "Link|Report|Tender Security Expiry||", "label": "Tender Security Expiry", "link_to": "Tender Security Expiry", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Tender"}},
+			],
+		}
+
+	canonical_shell = bootinfo.get("canonical_shell") or {}
+	if (canonical_shell.get("DocType") or {}).get("Tender"):
+		canonical_shell["DocType"]["Tender"] = "Tender Management"
+	for report_name in (
+		"Tender Pipeline and Win Loss",
+		"Tender Comparative Statement",
+		"Tender Security Expiry",
+	):
+		if (canonical_shell.get("Report") or {}).get(report_name):
+			canonical_shell["Report"][report_name] = "Tender Management"
 
 
 @frappe.whitelist()

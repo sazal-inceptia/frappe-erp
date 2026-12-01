@@ -1,0 +1,288 @@
+{
+ "actions": [],
+ "autoname": "TND-.YYYY.-.#####",
+ "creation": "2026-12-01 13:42:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tender_type",
+  "tender_reference",
+  "tender_title",
+  "tender_method",
+  "column_break_1",
+  "company",
+  "customer",
+  "awarded_supplier",
+  "department",
+  "bid_manager",
+  "status",
+  "section_break_dates",
+  "publication_date",
+  "pre_bid_meeting_date",
+  "column_break_2",
+  "submission_deadline",
+  "opening_date",
+  "section_break_financials",
+  "currency",
+  "estimated_value",
+  "quoted_value",
+  "section_break_boq",
+  "boq_items",
+  "section_break_docs",
+  "document_checklist",
+  "section_break_security",
+  "security_deposits",
+  "section_break_bids",
+  "vendor_bids",
+  "section_break_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "Selling (Bid Participation)",
+   "fieldname": "tender_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tender Type",
+   "options": "Selling (Bid Participation)\nBuying (Vendor Tender)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tender_reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tender Reference / e-GP ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tender_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tender Title",
+   "reqd": 1
+  },
+  {
+   "default": "Open Tender (OTM)",
+   "fieldname": "tender_method",
+   "fieldtype": "Select",
+   "label": "Tender Method",
+   "options": "Open Tender (OTM)\nLimited Tender (LTM)\nRFP\nDirect Procurement"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.tender_type=='Selling (Bid Participation)'",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer / Procuring Entity",
+   "options": "Customer"
+  },
+  {
+   "depends_on": "eval:doc.tender_type=='Buying (Vendor Tender)'",
+   "fieldname": "awarded_supplier",
+   "fieldtype": "Link",
+   "label": "Awarded Supplier",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "bid_manager",
+   "fieldtype": "Link",
+   "label": "Bid Manager",
+   "options": "User"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPreparing\nSubmitted\nUnder Evaluation\nWon / Awarded\nLost\nCancelled"
+  },
+  {
+   "fieldname": "section_break_dates",
+   "fieldtype": "Section Break",
+   "label": "Key Dates & Deadlines"
+  },
+  {
+   "fieldname": "publication_date",
+   "fieldtype": "Date",
+   "label": "Publication Date"
+  },
+  {
+   "fieldname": "pre_bid_meeting_date",
+   "fieldtype": "Datetime",
+   "label": "Pre-Bid Meeting Date"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "submission_deadline",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Submission Deadline"
+  },
+  {
+   "fieldname": "opening_date",
+   "fieldtype": "Datetime",
+   "label": "Opening Date"
+  },
+  {
+   "fieldname": "section_break_financials",
+   "fieldtype": "Section Break",
+   "label": "Financial Summary"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "estimated_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Value"
+  },
+  {
+   "fieldname": "quoted_value",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Quoted / Awarded Value"
+  },
+  {
+   "fieldname": "section_break_boq",
+   "fieldtype": "Section Break",
+   "label": "BOQ / Tender Items"
+  },
+  {
+   "fieldname": "boq_items",
+   "fieldtype": "Table",
+   "label": "BOQ Items",
+   "options": "Tender BOQ Item"
+  },
+  {
+   "fieldname": "section_break_docs",
+   "fieldtype": "Section Break",
+   "label": "Eligibility & Document Checklist"
+  },
+  {
+   "fieldname": "document_checklist",
+   "fieldtype": "Table",
+   "label": "Document Checklist",
+   "options": "Tender Document Item"
+  },
+  {
+   "fieldname": "section_break_security",
+   "fieldtype": "Section Break",
+   "label": "EMD / Bid Bond & Performance Guarantee"
+  },
+  {
+   "fieldname": "security_deposits",
+   "fieldtype": "Table",
+   "label": "Security Deposits",
+   "options": "Tender Security Deposit"
+  },
+  {
+   "depends_on": "eval:doc.tender_type=='Buying (Vendor Tender)'",
+   "fieldname": "section_break_bids",
+   "fieldtype": "Section Break",
+   "label": "Vendor Bids & Comparative Evaluation"
+  },
+  {
+   "fieldname": "vendor_bids",
+   "fieldtype": "Table",
+   "label": "Vendor Bids",
+   "options": "Tender Vendor Bid"
+  },
+  {
+   "fieldname": "section_break_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes & Terms"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 13:42:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inceptia ERP",
+ "name": "Tender",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

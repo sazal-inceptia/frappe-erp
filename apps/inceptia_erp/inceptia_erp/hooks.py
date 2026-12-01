@@ -14,7 +14,14 @@ add_to_apps_screen = [
 		"title": "Inceptia Executive",
 		"route": "/desk/inceptia-executive",
 		"sequence_id": 1,
-	}
+	},
+	{
+		"name": "tender",
+		"logo": "/assets/inceptia_erp/images/tender-logo.svg",
+		"title": "Tender",
+		"route": "/desk/tender-management",
+		"sequence_id": 8,
+	},
 ]
 
 after_install = "inceptia_erp.install.after_install"

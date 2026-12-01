@@ -149,6 +149,7 @@ def setup_inceptia_workflows():
 		submit_roles=["Loan Officer", "Accounts User", "System Manager"],
 		approver_roles=["Loan Manager", "Accounts Manager", "System Manager"],
 	)
+	_ensure_tender_workflow()
 
 	notification_specs = [
 		(
@@ -191,9 +192,123 @@ def setup_inceptia_workflows():
 			'doc.workflow_state == "Pending Approval"',
 			"Loan Manager",
 		),
+		(
+			"Inceptia Tender Technical Review",
+			"Tender",
+			"Tender {{ doc.name }} awaiting Technical Review",
+			"Tender {{ doc.name }} ({{ doc.tender_title }}) has been submitted for technical & financial review.",
+			'doc.workflow_state == "Technical Review"',
+			"Sales Manager",
+		),
 	]
 
 	for spec in notification_specs:
 		_ensure_notification(*spec)
 
 	frappe.db.commit()
+
+
+def _ensure_tender_workflow():
+	"""Create non-submittable stage approval workflow for Tender."""
+	name = "Inceptia Tender Approval"
+	if frappe.db.exists("Workflow", name) or frappe.db.exists(
+		"Workflow", {"document_type": "Tender", "is_active": 1}
+	):
+		return
+
+	for state_name, style in [
+		("Draft", ""),
+		("Technical Review", "Warning"),
+		("Approved to Bid", "Info"),
+		("Submitted", "Primary"),
+		("Won / Awarded", "Success"),
+		("Lost", "Danger"),
+	]:
+		_ensure_workflow_state(state_name, style)
+
+	for action_name in [
+		"Submit for Review",
+		"Approve for Submission",
+		"Return to Draft",
+		"Mark Submitted",
+		"Mark Won",
+		"Mark Lost",
+	]:
+		_ensure_workflow_action(action_name)
+
+	submit_roles = ["Sales User", "Purchase User", "Projects User", "System Manager"]
+	approver_roles = ["Sales Manager", "Purchase Manager", "Projects Manager", "System Manager"]
+
+	states = [
+		{"state": "Draft", "doc_status": "0", "allow_edit": "Sales User"},
+		{"state": "Technical Review", "doc_status": "0", "allow_edit": "Sales Manager"},
+		{"state": "Approved to Bid", "doc_status": "0", "allow_edit": "Sales Manager"},
+		{"state": "Submitted", "doc_status": "0", "allow_edit": "Sales Manager"},
+		{"state": "Won / Awarded", "doc_status": "0", "allow_edit": "Sales Manager"},
+		{"state": "Lost", "doc_status": "0", "allow_edit": "Sales Manager"},
+	]
+
+	transitions = []
+	for role in submit_roles:
+		transitions.append(
+			{
+				"state": "Draft",
+				"action": "Submit for Review",
+				"next_state": "Technical Review",
+				"allowed": role,
+				"allow_self_approval": 1,
+			}
+		)
+	for role in approver_roles:
+		transitions.extend(
+			[
+				{
+					"state": "Technical Review",
+					"action": "Approve for Submission",
+					"next_state": "Approved to Bid",
+					"allowed": role,
+					"allow_self_approval": 1,
+				},
+				{
+					"state": "Technical Review",
+					"action": "Return to Draft",
+					"next_state": "Draft",
+					"allowed": role,
+					"allow_self_approval": 1,
+				},
+				{
+					"state": "Approved to Bid",
+					"action": "Mark Submitted",
+					"next_state": "Submitted",
+					"allowed": role,
+					"allow_self_approval": 1,
+				},
+				{
+					"state": "Submitted",
+					"action": "Mark Won",
+					"next_state": "Won / Awarded",
+					"allowed": role,
+					"allow_self_approval": 1,
+				},
+				{
+					"state": "Submitted",
+					"action": "Mark Lost",
+					"next_state": "Lost",
+					"allowed": role,
+					"allow_self_approval": 1,
+				},
+			]
+		)
+
+	frappe.get_doc(
+		{
+			"doctype": "Workflow",
+			"workflow_name": name,
+			"document_type": "Tender",
+			"is_active": 1,
+			"send_email_alert": 0,
+			"workflow_state_field": "workflow_state",
+			"states": states,
+			"transitions": transitions,
+		}
+	).insert(ignore_permissions=True)

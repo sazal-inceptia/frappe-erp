@@ -31,3 +31,9 @@ override_whitelisted_methods = {
 }
 
 page_renderer = ["inceptia_erp.adms.ADMSPageRenderer"]
+
+scheduler_events = {
+	"daily": [
+		"inceptia_erp.inceptia_erp.doctype.tender.tender.send_tender_expiry_and_deadline_alerts",
+	],
+}

@@ -59,3 +59,23 @@
 1. **`Tender Pipeline and Win Loss`:** চলমান, জয়ী ও পরাজিত টেন্ডারের সংখ্যা ও মোট মূল্য বিশ্লেষণ।
 2. **`Tender Comparative Statement`:** Buying-side টেন্ডারে ভেন্ডরদের দর ও স্কোরের তুলনামূলক বিবরণী (CS)।
 3. **`Tender Security Expiry`:** Active, Expiring Soon ও Expired EMD/BG/PG জামানতের তালিকা ও রিফান্ড স্ট্যাটাস।
+
+
+---
+
+## ৫ মিনিটের Boss / Client Demo Script
+
+1. **Main Desk & Clean Navigation (৩০ সেকেন্ড):**
+   - `/desk` ওপেন করে দেখান: Core modules (`Inceptia Executive`, `Accounting`, `CRM`, `Sales`, `Purchase`, `Inventory`, `Projects`, `Tender`, `HR & Payroll`, ইত্যাদি) একদম পরিষ্কার ও role-based।
+2. **Tender Management Workspace (১ মিনিট):**
+   - **Tender** আইকনে ক্লিক করে `Tender Management` ওয়ার্কস্পেস দেখান — Active Tenders, Won Tenders, Quoted Pipeline, ও ৩টি ডাইরেক্ট রিপোর্ট লিংক।
+3. **Selling Tender Flow — `TND-2026-00001` (১.৫ মিনিট):**
+   - `TND-2026-00001` ওপেন করে **BOQ Items**, **Document Checklist** (mandatory validation), ও **Security Deposits (EMD/BG)** দেখান।
+   - **Actions** মেনু থেকে **Inceptia Tender Approval** workflow দেখান (`Draft → Technical Review → Approved to Bid → Submitted → Won / Awarded`)।
+   - **Create** বাটন থেকে ১-ক্লিকে **Create Quotation**, **Create Sales Order**, **Create Project**, এবং **Create Security Payment** দেখান।
+   - **Print** ক্লিক করে **Inceptia Tender Summary** প্রিন্ট ফরম্যাট দেখান।
+4. **Buying Tender & Comparative Statement — `TND-2026-00002` (১ মিনিট):**
+   - `TND-2026-00002` ওপেন করে **Vendor Bids** (auto L1/L2 ranking by technical qualification + price) দেখান।
+   - **Create → Create Purchase Order** এবং **Print → Inceptia Tender Comparative Statement** দেখান।
+5. **Management Reports & Alerts (১ মিনিট):**
+   - ৩টি রিপোর্ট (`Tender Pipeline and Win Loss`, `Tender Comparative Statement`, `Tender Security Expiry`) দেখান এবং জানান যে সাবমিশন ডেডলাইন (৩ দিন আগে) ও সিকিউরিটি এক্সপায়ারি (১৫ দিন আগে) অটো ডেইলি নোটিফিকেশন দেয়।

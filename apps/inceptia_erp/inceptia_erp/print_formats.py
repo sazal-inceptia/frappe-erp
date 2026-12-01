@@ -376,6 +376,200 @@ SALARY_SLIP_HTML = """
 """
 
 
+TENDER_SUMMARY_HTML = """
+<div class="inceptia-pf">
+  <div class="inceptia-header">
+    <div class="inceptia-brand">
+      <h2>{{ doc.company }}</h2>
+      <p>INCEPTIA ERP &bull; Tender Dossier &amp; Summary</p>
+    </div>
+    <div class="inceptia-doc-title">
+      <h1>Tender Summary</h1>
+      <div class="doc-meta">
+        <strong>ID:</strong> {{ doc.name }}<br>
+        <strong>Ref:</strong> {{ doc.tender_reference or "-" }}<br>
+        <strong>Status:</strong> {{ doc.status }}{% if doc.workflow_state %} ({{ doc.workflow_state }}){% endif %}
+      </div>
+    </div>
+  </div>
+
+  <table class="inceptia-grid">
+    <tr>
+      <td>
+        <div class="inceptia-label">Tender Overview</div>
+        <strong>Title:</strong> {{ doc.tender_title }}<br>
+        <strong>Type:</strong> {{ doc.tender_type }}<br>
+        <strong>Method:</strong> {{ doc.tender_method or "-" }}<br>
+        {% if doc.customer %}<strong>Customer / Entity:</strong> {{ doc.customer }}<br>{% endif %}
+        {% if doc.awarded_supplier %}<strong>Awarded Supplier:</strong> {{ doc.awarded_supplier }}{% endif %}
+      </td>
+      <td>
+        <div class="inceptia-label">Schedule &amp; Valuation</div>
+        <strong>Submission Deadline:</strong> {{ doc.get_formatted("submission_deadline") or "-" }}<br>
+        <strong>Opening Date:</strong> {{ doc.get_formatted("opening_date") or "-" }}<br>
+        <strong>Estimated Value:</strong> {{ doc.get_formatted("estimated_value") }}<br>
+        <strong>Quoted Value:</strong> {{ doc.get_formatted("quoted_value") }}
+      </td>
+    </tr>
+  </table>
+
+  {% if doc.boq_items %}
+  <div class="inceptia-label" style="margin-bottom:4px;">Bill of Quantities (BOQ)</div>
+  <table class="inceptia-table">
+    <thead>
+      <tr>
+        <th style="width:6%;">#</th>
+        <th style="width:42%;">Item &amp; Specification</th>
+        <th class="text-right" style="width:12%;">Qty</th>
+        <th class="text-right" style="width:20%;">Quoted Rate</th>
+        <th class="text-right" style="width:20%;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in doc.boq_items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ item.item_name or item.item_code }}</strong>{% if item.description %}<br><span style="color:#64748b;">{{ item.description }}</span>{% endif %}</td>
+        <td class="text-right">{{ item.get_formatted("qty") }} {{ item.uom or "" }}</td>
+        <td class="text-right">{{ item.get_formatted("quoted_rate") or item.get_formatted("estimated_rate") }}</td>
+        <td class="text-right">{{ item.get_formatted("amount") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if doc.security_deposits %}
+  <div class="inceptia-label" style="margin-bottom:4px;">Tender Security / EMD / Performance Guarantee</div>
+  <table class="inceptia-table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Mode</th>
+        <th>Bank &amp; Instrument No</th>
+        <th class="text-right">Amount</th>
+        <th>Expiry Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sec in doc.security_deposits %}
+      <tr>
+        <td>{{ sec.security_type }}</td>
+        <td>{{ sec.mode }}</td>
+        <td>{{ sec.bank_name or "-" }} / {{ sec.instrument_no or "-" }}</td>
+        <td class="text-right">{{ sec.get_formatted("amount") }}</td>
+        <td>{{ sec.get_formatted("expiry_date") or "-" }}</td>
+        <td>{{ sec.release_status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if doc.document_checklist %}
+  <div class="inceptia-label" style="margin-bottom:4px;">Compliance Document Checklist</div>
+  <table class="inceptia-table">
+    <thead>
+      <tr>
+        <th style="width:6%;">#</th>
+        <th style="width:54%;">Document</th>
+        <th style="width:20%;">Mandatory</th>
+        <th style="width:20%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in doc.document_checklist %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ d.document_name }}</td>
+        <td>{{ "Yes" if d.is_mandatory else "No" }}</td>
+        <td>{{ d.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="inceptia-footer">
+    <div class="inceptia-sign">Bid Manager</div>
+    <div class="inceptia-sign">Accounts / Finance</div>
+    <div class="inceptia-sign">Authorized Signatory</div>
+  </div>
+</div>
+"""
+
+TENDER_CS_HTML = """
+<div class="inceptia-pf">
+  <div class="inceptia-header">
+    <div class="inceptia-brand">
+      <h2>{{ doc.company }}</h2>
+      <p>INCEPTIA ERP &bull; Procurement Evaluation</p>
+    </div>
+    <div class="inceptia-doc-title">
+      <h1>Comparative Statement</h1>
+      <div class="doc-meta">
+        <strong>Tender:</strong> {{ doc.name }}<br>
+        <strong>Ref:</strong> {{ doc.tender_reference or "-" }}<br>
+        <strong>Method:</strong> {{ doc.tender_method or "-" }}
+      </div>
+    </div>
+  </div>
+
+  <table class="inceptia-grid">
+    <tr>
+      <td>
+        <div class="inceptia-label">Tender Scope</div>
+        <strong>{{ doc.tender_title }}</strong><br>
+        <strong>Department:</strong> {{ doc.department or "-" }}<br>
+        <strong>Estimated Budget:</strong> {{ doc.get_formatted("estimated_value") }}
+      </td>
+      <td>
+        <div class="inceptia-label">Award Recommendation</div>
+        <strong>Status:</strong> {{ doc.status }}<br>
+        <strong>Awarded Supplier:</strong> {{ doc.awarded_supplier or "Pending Selection" }}<br>
+        <strong>Opening Date:</strong> {{ doc.get_formatted("opening_date") or "-" }}
+      </td>
+    </tr>
+  </table>
+
+  <div class="inceptia-label" style="margin-bottom:4px;">Vendor Bid Comparison &amp; Ranking</div>
+  <table class="inceptia-table">
+    <thead>
+      <tr>
+        <th style="width:8%;">Rank</th>
+        <th style="width:26%;">Supplier</th>
+        <th class="text-right" style="width:12%;">Tech Score</th>
+        <th style="width:11%;">Qualified</th>
+        <th class="text-right" style="width:17%;">Quoted Amount</th>
+        <th class="text-right" style="width:10%;">Delivery</th>
+        <th style="width:16%;">Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bid in doc.vendor_bids | sort(attribute="rank") %}
+      <tr{% if bid.is_selected %} style="background:#ecfdf5;font-weight:600;"{% endif %}>
+        <td>{% if bid.rank %}L{{ bid.rank }}{% else %}-{% endif %}</td>
+        <td>{{ bid.supplier }}{% if bid.remarks %}<br><span style="color:#64748b;font-weight:400;">{{ bid.remarks }}</span>{% endif %}</td>
+        <td class="text-right">{{ bid.technical_score or 0 }}</td>
+        <td>{{ "Yes" if bid.is_technically_qualified else "No" }}</td>
+        <td class="text-right">{{ bid.get_formatted("quoted_amount") }}</td>
+        <td class="text-right">{{ bid.delivery_days or "-" }} d</td>
+        <td>{% if bid.is_selected %}SELECTED{% elif bid.is_technically_qualified %}Qualified{% else %}Disqualified{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="inceptia-footer">
+    <div class="inceptia-sign">Procurement Officer</div>
+    <div class="inceptia-sign">Technical Committee</div>
+    <div class="inceptia-sign">Managing Director</div>
+  </div>
+</div>
+"""
+
+
 def setup_inceptia_print_formats():
 	"""Create Inceptia Letterhead and default commercial Print Formats."""
 	if not frappe.db.exists("Letter Head", "Inceptia Official Letterhead"):
@@ -405,6 +599,8 @@ def setup_inceptia_print_formats():
 		("Inceptia Purchase Order", "Purchase Order", PURCHASE_ORDER_HTML),
 		("Inceptia Expense Voucher", "Operational Expense Entry", OPEX_VOUCHER_HTML),
 		("Inceptia Salary Slip", "Salary Slip", SALARY_SLIP_HTML),
+		("Inceptia Tender Comparative Statement", "Tender", TENDER_CS_HTML),
+		("Inceptia Tender Summary", "Tender", TENDER_SUMMARY_HTML),
 	]
 
 	for pf_name, doctype, html in formats:

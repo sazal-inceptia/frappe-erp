@@ -26,6 +26,18 @@ frappe.ui.form.on("Tender", {
 					},
 				});
 			}, __("Create"));
+
+			frm.add_custom_button(__("Create Project"), () => {
+				frappe.call({
+					method: "inceptia_erp.inceptia_erp.doctype.tender.tender.create_project_from_tender",
+					args: { tender_name: frm.doc.name },
+					callback(r) {
+						if (r.message) {
+							frappe.set_route("Form", "Project", r.message);
+						}
+					},
+				});
+			}, __("Create"));
 		}
 
 		if (frm.doc.tender_type === "Buying (Vendor Tender)") {
@@ -36,6 +48,20 @@ frappe.ui.form.on("Tender", {
 					callback(r) {
 						if (r.message) {
 							frappe.set_route("Form", "Purchase Order", r.message);
+						}
+					},
+				});
+			}, __("Create"));
+		}
+
+		if ((frm.doc.security_deposits || []).some((d) => d.release_status === "Active" && flt(d.amount) > 0)) {
+			frm.add_custom_button(__("Create Security Payment"), () => {
+				frappe.call({
+					method: "inceptia_erp.inceptia_erp.doctype.tender.tender.create_security_payment_entry",
+					args: { tender_name: frm.doc.name },
+					callback(r) {
+						if (r.message) {
+							frappe.set_route("Form", "Payment Entry", r.message);
 						}
 					},
 				});

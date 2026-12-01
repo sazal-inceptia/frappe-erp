@@ -1,0 +1,94 @@
+/* Inceptia ERP — Branded Login & Website Theme */
+
+body[data-path="login"],
+body.frappe-login {
+	background: radial-gradient(circle at top right, #e0f2fe 0%, #f8fafc 48%, #f1f5f9 100%);
+	min-height: 100vh;
+}
+
+[data-theme="dark"] body[data-path="login"],
+[data-theme="dark"] body.frappe-login {
+	background: radial-gradient(circle at top right, #0c4a6e 0%, #0f172a 50%, #020617 100%);
+}
+
+.for-login .page-card,
+.for-forgot .page-card,
+.for-signup .page-card {
+	position: relative;
+	overflow: hidden;
+	border-radius: 16px;
+	border: 1px solid rgba(15, 23, 42, 0.08);
+	box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
+	padding: 32px 28px 28px;
+}
+
+.for-login .page-card::before,
+.for-forgot .page-card::before,
+.for-signup .page-card::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: linear-gradient(90deg, #0f172a 0%, #0284c7 60%, #10b981 100%);
+}
+
+[data-theme="dark"] .for-login .page-card,
+[data-theme="dark"] .for-forgot .page-card,
+[data-theme="dark"] .for-signup .page-card {
+	border-color: rgba(148, 163, 184, 0.18);
+	box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+}
+
+.for-login .page-card-head img.app-logo {
+	height: 48px;
+	width: 48px;
+	border-radius: 12px;
+	margin-bottom: 10px;
+}
+
+.for-login .page-card-head h4 {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: #0f172a;
+}
+
+[data-theme="dark"] .for-login .page-card-head h4 {
+	color: #f8fafc;
+}
+
+.for-login .form-control {
+	border-radius: 8px;
+	height: 40px;
+}
+
+.for-login .form-control:focus {
+	border-color: #0284c7;
+	box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+.for-login .btn-login,
+.for-login .btn-primary {
+	background-color: #0f172a;
+	border-color: #0f172a;
+	border-radius: 8px;
+	height: 40px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.for-login .btn-login:hover,
+.for-login .btn-primary:hover {
+	background-color: #1e293b;
+	border-color: #1e293b;
+	transform: translateY(-1px);
+}
+
+[data-theme="dark"] .for-login .btn-login,
+[data-theme="dark"] .for-login .btn-primary {
+	background-color: #0ea5e9;
+	border-color: #0ea5e9;
+	color: #0f172a;
+}

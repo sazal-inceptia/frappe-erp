@@ -7,6 +7,9 @@ app_license = "GPL-3.0"
 
 app_logo_url = "/assets/inceptia_erp/images/inceptia-logo.svg"
 
+app_include_css = "/assets/inceptia_erp/css/inceptia_desk.css"
+web_include_css = "/assets/inceptia_erp/css/inceptia_web.css"
+
 add_to_apps_screen = [
 	{
 		"name": "inceptia_erp",

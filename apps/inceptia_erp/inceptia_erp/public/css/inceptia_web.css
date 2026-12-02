@@ -1,94 +1,158 @@
-/* Inceptia ERP — Branded Login & Website Theme */
+/* Inceptia ERP — Clean Enterprise Login Theme */
 
-body[data-path="login"],
-body.frappe-login {
-	background: radial-gradient(circle at top right, #e0f2fe 0%, #f8fafc 48%, #f1f5f9 100%);
+html:not([data-theme="dark"]) body[data-path="login"] {
+	background-color: #f8fafc;
+	background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+	background-size: 24px 24px;
 	min-height: 100vh;
 }
 
-[data-theme="dark"] body[data-path="login"],
-[data-theme="dark"] body.frappe-login {
-	background: radial-gradient(circle at top right, #0c4a6e 0%, #0f172a 50%, #020617 100%);
+[data-theme="dark"] body[data-path="login"] {
+	background-color: #090d16;
+	background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+	background-size: 24px 24px;
+	min-height: 100vh;
 }
 
-.for-login .page-card,
-.for-forgot .page-card,
-.for-signup .page-card {
-	position: relative;
-	overflow: hidden;
-	border-radius: 16px;
-	border: 1px solid rgba(15, 23, 42, 0.08);
-	box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
-	padding: 32px 28px 28px;
+body[data-path="login"] .navbar,
+body[data-path="login"] .web-footer {
+	background-color: transparent;
+	border-color: transparent;
 }
 
-.for-login .page-card::before,
-.for-forgot .page-card::before,
-.for-signup .page-card::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 4px;
-	background: linear-gradient(90deg, #0f172a 0%, #0284c7 60%, #10b981 100%);
+.for-login .login-content.page-card,
+.for-forgot .login-content.page-card,
+.for-email-login .login-content.page-card {
+	max-width: 410px;
+	margin: 40px auto;
+	padding: 36px 32px 30px;
+	background-color: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.12);
 }
 
-[data-theme="dark"] .for-login .page-card,
-[data-theme="dark"] .for-forgot .page-card,
-[data-theme="dark"] .for-signup .page-card {
-	border-color: rgba(148, 163, 184, 0.18);
-	box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+[data-theme="dark"] .for-login .login-content.page-card,
+[data-theme="dark"] .for-forgot .login-content.page-card,
+[data-theme="dark"] .for-email-login .login-content.page-card {
+	background-color: #111827;
+	border-color: #1f2937;
+	box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.65);
 }
 
-.for-login .page-card-head img.app-logo {
-	height: 48px;
-	width: 48px;
-	border-radius: 12px;
-	margin-bottom: 10px;
+.login-content .page-card-head .app-logo {
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	margin: 0 auto;
 }
 
-.for-login .page-card-head h4 {
-	font-weight: 700;
-	letter-spacing: -0.01em;
+.login-content .page-card-head h4 {
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
 	color: #0f172a;
+	margin: 0;
+	text-align: center;
 }
 
-[data-theme="dark"] .for-login .page-card-head h4 {
+[data-theme="dark"] .login-content .page-card-head h4 {
 	color: #f8fafc;
 }
 
-.for-login .form-control {
-	border-radius: 8px;
-	height: 40px;
+.login-content .page-card-subtitle {
+	font-size: 13px;
+	color: #64748b;
+	text-align: center;
 }
 
-.for-login .form-control:focus {
-	border-color: #0284c7;
-	box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+.login-content .field-label,
+.login-content label {
+	font-size: 12.5px;
+	font-weight: 500;
+	color: #475569;
 }
 
-.for-login .btn-login,
-.for-login .btn-primary {
+[data-theme="dark"] .login-content .field-label,
+[data-theme="dark"] .login-content label {
+	color: #94a3b8;
+}
+
+body .for-login .login-content.page-card .page-card-body input.form-control,
+body .for-forgot .login-content.page-card .page-card-body input.form-control,
+body .for-email-login .login-content.page-card .page-card-body input.form-control {
+	height: 35px;
+	border-radius: 7px;
+	border: 1px solid #cbd5e1;
+	background-color: #ffffff;
+	font-size: 13.5px;
+	padding: 6px 10px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .for-login .login-content.page-card .page-card-body input.form-control:focus,
+body .for-forgot .login-content.page-card .page-card-body input.form-control:focus,
+body .for-email-login .login-content.page-card .page-card-body input.form-control:focus {
+	border-color: #0f172a;
+	box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] body .for-login .login-content.page-card .page-card-body input.form-control,
+[data-theme="dark"] body .for-forgot .login-content.page-card .page-card-body input.form-control,
+[data-theme="dark"] body .for-email-login .login-content.page-card .page-card-body input.form-control {
+	background-color: #0f172a;
+	border-color: #334155;
+	color: #f8fafc;
+}
+
+[data-theme="dark"] body .for-login .login-content.page-card .page-card-body input.form-control:focus,
+[data-theme="dark"] body .for-forgot .login-content.page-card .page-card-body input.form-control:focus,
+[data-theme="dark"] body .for-email-login .login-content.page-card .page-card-body input.form-control:focus {
+	border-color: #38bdf8;
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+}
+
+.login-content .btn-login,
+.login-content .es-button[type="submit"],
+.login-content button[type="submit"] {
+	height: 35px;
+	border-radius: 7px;
 	background-color: #0f172a;
 	border-color: #0f172a;
-	border-radius: 8px;
-	height: 40px;
-	font-weight: 600;
-	letter-spacing: 0.01em;
-	transition: background-color 0.15s ease, transform 0.12s ease;
+	color: #ffffff;
+	font-size: 13.5px;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	transition: background-color 0.15s ease;
 }
 
-.for-login .btn-login:hover,
-.for-login .btn-primary:hover {
+.login-content .btn-login:hover,
+.login-content .es-button[type="submit"]:hover,
+.login-content button[type="submit"]:hover {
 	background-color: #1e293b;
 	border-color: #1e293b;
-	transform: translateY(-1px);
 }
 
-[data-theme="dark"] .for-login .btn-login,
-[data-theme="dark"] .for-login .btn-primary {
-	background-color: #0ea5e9;
-	border-color: #0ea5e9;
+[data-theme="dark"] .login-content .btn-login,
+[data-theme="dark"] .login-content .es-button[type="submit"],
+[data-theme="dark"] .login-content button[type="submit"] {
+	background-color: #f8fafc;
+	border-color: #f8fafc;
+	color: #0f172a;
+}
+
+.login-content .btn-login-option,
+.login-content .btn-forgot {
+	height: 35px !important;
+	border-radius: 7px;
+	font-size: 13px;
+}
+
+.login-content .forgot-password-message a {
+	font-size: 12.5px;
+	color: #64748b;
+}
+
+.login-content .forgot-password-message a:hover {
 	color: #0f172a;
 }

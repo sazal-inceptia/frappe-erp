@@ -47,16 +47,19 @@ APP_ALLOWED_ROLES = {
 		"Accounts User",
 		"HR Manager",
 		"Projects Manager",
+		"Boss Demo",
 	},
 	"accounting": {
 		"System Manager",
 		"Accounts Manager",
 		"Accounts User",
+		"Boss Demo",
 	},
 	"crm": {
 		"System Manager",
 		"Sales Manager",
 		"Sales User",
+		"Boss Demo",
 	},
 	"selling": {
 		"System Manager",
@@ -64,6 +67,7 @@ APP_ALLOWED_ROLES = {
 		"Sales User",
 		"Accounts Manager",
 		"Accounts User",
+		"Boss Demo",
 	},
 	"buying": {
 		"System Manager",
@@ -71,6 +75,7 @@ APP_ALLOWED_ROLES = {
 		"Purchase User",
 		"Accounts Manager",
 		"Accounts User",
+		"Boss Demo",
 	},
 	"stock": {
 		"System Manager",
@@ -78,11 +83,13 @@ APP_ALLOWED_ROLES = {
 		"Stock User",
 		"Purchase Manager",
 		"Sales Manager",
+		"Boss Demo",
 	},
 	"projects": {
 		"System Manager",
 		"Projects Manager",
 		"Projects User",
+		"Boss Demo",
 	},
 	"tender": {
 		"System Manager",
@@ -90,12 +97,14 @@ APP_ALLOWED_ROLES = {
 		"Sales User",
 		"Purchase Manager",
 		"Purchase User",
+		"Boss Demo",
 	},
 	"hrms": {
 		"System Manager",
 		"HR Manager",
 		"HR User",
 		"Employee",
+		"Boss Demo",
 	},
 	"lending": {
 		"System Manager",
@@ -103,6 +112,7 @@ APP_ALLOWED_ROLES = {
 		"Loan Officer",
 		"Accounts Manager",
 		"Employee",
+		"Boss Demo",
 	},
 	"helpdesk": {
 		"System Manager",
@@ -110,6 +120,7 @@ APP_ALLOWED_ROLES = {
 		"Agent",
 		"Agent Manager",
 		"Employee",
+		"Boss Demo",
 	},
 	"insights": {
 		"System Manager",
@@ -117,22 +128,48 @@ APP_ALLOWED_ROLES = {
 		"Accounts Manager",
 		"Projects Manager",
 		"HR Manager",
+		"Boss Demo",
 	},
 	"vat_compliance": {
 		"System Manager",
 		"Accounts Manager",
 		"Accounts User",
+		"Boss Demo",
 	},
 	"print_designer": {
 		"System Manager",
 		"Accounts Manager",
 		"Sales Manager",
 		"HR Manager",
+		"Boss Demo",
 	},
 	"frappe": {
 		"System Manager",
 	},
 }
+
+APP_PRIMARY_MODULE = {
+	"inceptia_erp": "Inceptia ERP",
+	"accounting": "Accounts",
+	"crm": "CRM",
+	"selling": "Selling",
+	"buying": "Buying",
+	"stock": "Stock",
+	"projects": "Projects",
+	"tender": "Inceptia ERP",
+	"hrms": "HR",
+	"lending": "Loan Management",
+	"vat_compliance": "VAT Compliance",
+	"helpdesk": "Helpdesk",
+	"insights": "Insights",
+	"print_designer": "Print Designer",
+}
+
+
+def _get_blocked_modules(user: str, is_admin: bool) -> set[str]:
+	if is_admin or user in ("Guest", "Administrator"):
+		return set()
+	return set(frappe.get_all("Block Module", filters={"parent": user}, pluck="module") or [])
 
 
 def boot_session(bootinfo):
@@ -148,9 +185,16 @@ def boot_session(bootinfo):
 	user = frappe.session.user
 	user_roles = set(frappe.get_roles(user))
 	is_admin = user == "Administrator" or "System Manager" in user_roles
+	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	blocked_modules = _get_blocked_modules(user, is_admin)
 
 	for app in app_data:
 		app_name = app.get("app_name")
+
+		if is_boss_demo:
+			app["dock"] = []
+			if app_name == "accounting":
+				app["app_route"] = "/desk/dashboard-view/Accounts"
 
 		if app_name in APP_TITLE_OVERRIDES:
 			app["app_title"] = APP_TITLE_OVERRIDES[app_name]
@@ -179,9 +223,31 @@ def boot_session(bootinfo):
 		if allowed_roles and not is_admin and not (user_roles & allowed_roles):
 			app["on_apps_screen"] = False
 
+		primary_module = APP_PRIMARY_MODULE.get(app_name)
+		if primary_module and primary_module in blocked_modules:
+			app["on_apps_screen"] = False
+
+	if is_boss_demo:
+		bootinfo["dock"] = {}
+
 	app_data.sort(key=lambda entry: entry.get("sequence_id") or 100)
 
 	module_sidebars = bootinfo.get("module_sidebars") or {}
+	if is_boss_demo:
+		accounts_sidebar = module_sidebars.get("Accounts")
+		if accounts_sidebar and accounts_sidebar.get("items"):
+			allowed_accounts_items = {
+				("Dashboard", "Accounts"),
+				("DocType", "Account"),
+				("DocType", "Sales Invoice"),
+				("DocType", "Purchase Invoice"),
+			}
+			accounts_sidebar["items"] = [
+				item
+				for item in accounts_sidebar["items"]
+				if (item.get("link_type"), item.get("link_to")) in allowed_accounts_items
+			]
+
 	inceptia_sidebar = module_sidebars.get("Inceptia ERP")
 	if inceptia_sidebar:
 		if inceptia_sidebar.get("workspaces"):
@@ -238,6 +304,8 @@ def get_apps():
 	user = frappe.session.user
 	user_roles = set(frappe.get_roles(user))
 	is_admin = user == "Administrator" or "System Manager" in user_roles
+	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	blocked_modules = _get_blocked_modules(user, is_admin)
 
 	filtered = []
 	for app in _core_get_apps() or []:
@@ -247,6 +315,10 @@ def get_apps():
 
 		allowed_roles = APP_ALLOWED_ROLES.get(app_name)
 		if allowed_roles and not is_admin and not (user_roles & allowed_roles):
+			continue
+
+		primary_module = APP_PRIMARY_MODULE.get(app_name)
+		if primary_module and primary_module in blocked_modules:
 			continue
 
 		entry = dict(app)

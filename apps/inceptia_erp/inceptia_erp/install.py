@@ -18,6 +18,11 @@ def after_install():
 	frappe.db.commit()
 
 
+def after_migrate():
+	"""Ensure Inceptia ERP customizations, workflows, and print formats stay synced after migrate."""
+	after_install()
+
+
 def setup_task_checklist_field():
 	custom_fields = {
 		"Task": [

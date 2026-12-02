@@ -1,3 +1,14 @@
+from pathlib import Path
+
+_PUBLIC_DIR = Path(__file__).resolve().parent / "public"
+
+
+def _asset_url(rel_path: str) -> str:
+	file_path = _PUBLIC_DIR / rel_path
+	version = int(file_path.stat().st_mtime) if file_path.exists() else 1
+	return f"/assets/inceptia_erp/{rel_path}?v={version}"
+
+
 app_name = "inceptia_erp"
 app_title = "Inceptia ERP"
 app_publisher = "Inceptia Technologies Limited"
@@ -7,8 +18,8 @@ app_license = "GPL-3.0"
 
 app_logo_url = "/assets/inceptia_erp/images/inceptia-logo.svg"
 
-app_include_css = "/assets/inceptia_erp/css/inceptia_desk.css"
-web_include_css = "/assets/inceptia_erp/css/inceptia_web.css"
+app_include_css = _asset_url("css/inceptia_desk.css")
+web_include_css = _asset_url("css/inceptia_web.css")
 
 add_to_apps_screen = [
 	{
@@ -28,6 +39,7 @@ add_to_apps_screen = [
 ]
 
 after_install = "inceptia_erp.install.after_install"
+after_migrate = ["inceptia_erp.install.after_migrate"]
 boot_session = "inceptia_erp.boot.boot_session"
 override_whitelisted_methods = {
 	"frappe.apps.get_apps": "inceptia_erp.boot.get_apps",
@@ -40,3 +52,34 @@ scheduler_events = {
 		"inceptia_erp.inceptia_erp.doctype.tender.tender.send_tender_expiry_and_deadline_alerts",
 	],
 }
+
+fixtures = [
+	{"dt": "Role", "filters": [["name", "=", "Boss Demo"]]},
+	{"dt": "Custom DocPerm", "filters": [["role", "=", "Boss Demo"]]},
+	{
+		"dt": "Number Card",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Total Outgoing Bills",
+					"Inceptia Total Sales",
+					"Inceptia Total Purchases",
+					"Inceptia Operational Expenses",
+					"Inceptia Open Tasks",
+					"Inceptia Active Employees",
+					"Inceptia Sanctioned Loans",
+				],
+			]
+		],
+	},
+	{"dt": "Workspace", "filters": [["module", "=", "Inceptia ERP"]]},
+	{
+		"dt": "Custom Field",
+		"filters": [
+			["dt", "=", "Task"],
+			["fieldname", "in", ["custom_checklist_section", "custom_checklist"]],
+		],
+	},
+]

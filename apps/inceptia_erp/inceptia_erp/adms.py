@@ -231,6 +231,9 @@ def sync_punch_log_to_checkin(punch_doc) -> str | None:
 			punch_doc.name,
 			{"employee_checkin": checkin_name, "sync_status": "Synced"},
 		)
+		shift = frappe.db.get_value("Employee", punch_doc.employee, "default_shift")
+		if shift and frappe.db.get_value("Shift Type", shift, "enable_auto_attendance"):
+			frappe.db.set_value("Shift Type", shift, "last_sync_of_checkin", now_datetime())
 		return checkin_name
 	except Exception:
 		frappe.log_error(

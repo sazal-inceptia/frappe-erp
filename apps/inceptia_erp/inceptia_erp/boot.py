@@ -211,6 +211,22 @@ def boot_session(bootinfo):
 					{"link_type": "Sidebar", "link_to": "VAT Compliance", "url": None, "icon": "receipt-card-soft", "title": "VAT Compliance"},
 					{"link_type": "Sidebar", "link_to": "Smart Vat Challan (Beta)", "url": None, "icon": "storefront-soft", "title": "Smart Vat Challan (Beta)"},
 				]
+		elif app_name == "hrms" and not is_boss_demo:
+			dock = list(app.get("dock") or [])
+			if not any(d.get("link_to") == "Biometric Attendance" for d in dock):
+				bio_entry = {
+					"link_type": "Sidebar",
+					"link_to": "Biometric Attendance",
+					"url": None,
+					"icon": "sliders-soft",
+					"title": "Biometric (ADMS)",
+				}
+				shift_idx = next(
+					(idx for idx, d in enumerate(dock) if d.get("link_to") == "Shift & Attendance"),
+					len(dock) - 1,
+				)
+				dock.insert(shift_idx + 1, bio_entry)
+				app["dock"] = dock
 
 		if app_name in HIDDEN_SUBMODULE_APPS:
 			app["on_apps_screen"] = False
@@ -229,6 +245,25 @@ def boot_session(bootinfo):
 
 	if is_boss_demo:
 		bootinfo["dock"] = {}
+	else:
+		boot_dock = bootinfo.get("dock") or {}
+		hrms_dock = boot_dock.get("hrms")
+		if isinstance(hrms_dock, list) and not any(d.get("link_to") == "Biometric Attendance" for d in hrms_dock):
+			shift_idx = next(
+				(idx for idx, d in enumerate(hrms_dock) if d.get("link_to") == "Shift & Attendance"),
+				len(hrms_dock) - 1,
+			)
+			hrms_dock.insert(
+				shift_idx + 1,
+				{
+					"link_type": "Sidebar",
+					"link_to": "Biometric Attendance",
+					"url": None,
+					"icon": "sliders-soft",
+					"title": "Biometric (ADMS)",
+					"hidden": 0,
+				},
+			)
 
 	app_data.sort(key=lambda entry: entry.get("sequence_id") or 100)
 
@@ -255,13 +290,50 @@ def boot_session(bootinfo):
 				w for w in inceptia_sidebar["workspaces"] if w != "Tender Management"
 			]
 		if inceptia_sidebar.get("items"):
-			tender_links = {"Tender Management", "Tender", "Tender Pipeline and Win Loss", "Tender Comparative Statement", "Tender Security Expiry"}
+			excluded_links = {
+				"Tender Management",
+				"Tender",
+				"Tender Pipeline and Win Loss",
+				"Tender Comparative Statement",
+				"Tender Security Expiry",
+				"Biometric Device",
+				"Biometric Punch Log",
+				"Biometric Device Command",
+				"Biometric Attendance Log",
+				"Monthly Attendance Summary",
+				"Early Leave and Absent Report",
+			}
 			inceptia_sidebar["items"] = [
 				item
 				for item in inceptia_sidebar["items"]
 				if not (item.get("link_type") == "Dashboard" and item.get("link_to") == "Inceptia Executive")
-				and item.get("link_to") not in tender_links
+				and item.get("link_to") not in excluded_links
 			]
+
+	if not is_boss_demo and "Biometric Attendance" not in module_sidebars:
+		module_sidebars["Biometric Attendance"] = {
+			"name": "Biometric Attendance",
+			"module": "HR",
+			"label": "Biometric Attendance",
+			"app": "hrms",
+			"header_icon": "fingerprint",
+			"module_onboarding": None,
+			"customized": False,
+			"computed": True,
+			"workspaces": [],
+			"items": [
+				{"key": "Link|DocType|Biometric Device||", "label": "Biometric Device", "link_to": "Biometric Device", "link_type": "DocType", "type": "Link", "icon": "cpu"},
+				{"key": "Link|DocType|Biometric Punch Log||", "label": "Biometric Punch Log", "link_to": "Biometric Punch Log", "link_type": "DocType", "type": "Link", "icon": "list"},
+				{"key": "Link|DocType|Biometric Device Command||", "label": "Device Commands", "link_to": "Biometric Device Command", "link_type": "DocType", "type": "Link", "icon": "terminal"},
+				{"key": "Link|DocType|Employee Checkin||", "label": "Employee Checkin", "link_to": "Employee Checkin", "link_type": "DocType", "type": "Link", "icon": "clock"},
+				{"key": "bio_reports_hdr", "label": "Reports", "type": "Section Break", "collapsible": 1, "indent": 1},
+				{"key": "Link|Report|Biometric Attendance Log||", "label": "Biometric Attendance Log", "link_to": "Biometric Attendance Log", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Biometric Punch Log"}},
+				{"key": "Link|Report|Daily Check-In and Late Report||", "label": "Daily Check-In and Late Report", "link_to": "Daily Check-In and Late Report", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Biometric Punch Log"}},
+				{"key": "Link|Report|Monthly Attendance Summary||", "label": "Monthly Attendance Summary", "link_to": "Monthly Attendance Summary", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Attendance"}},
+				{"key": "Link|Report|Employee Monthly Attendance Details||", "label": "Employee Monthly Attendance Details", "link_to": "Employee Monthly Attendance Details", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Biometric Punch Log"}},
+				{"key": "Link|Report|Early Leave and Absent Report||", "label": "Early Leave and Absent Report", "link_to": "Early Leave and Absent Report", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Attendance"}},
+			],
+		}
 
 	if "Tender Management" not in module_sidebars:
 		module_sidebars["Tender Management"] = {
@@ -294,6 +366,20 @@ def boot_session(bootinfo):
 	):
 		if (canonical_shell.get("Report") or {}).get(report_name):
 			canonical_shell["Report"][report_name] = "Tender Management"
+
+	if not is_boss_demo:
+		for dt_name in ("Biometric Device", "Biometric Punch Log", "Biometric Device Command"):
+			if (canonical_shell.get("DocType") or {}).get(dt_name):
+				canonical_shell["DocType"][dt_name] = "Biometric Attendance"
+		for report_name in (
+			"Biometric Attendance Log",
+			"Daily Check-In and Late Report",
+			"Monthly Attendance Summary",
+			"Employee Monthly Attendance Details",
+			"Early Leave and Absent Report",
+		):
+			if (canonical_shell.get("Report") or {}).get(report_name):
+				canonical_shell["Report"][report_name] = "Biometric Attendance"
 
 
 @frappe.whitelist()

@@ -8,12 +8,19 @@
   "device_name",
   "serial_number",
   "is_active",
+  "auto_registered",
   "column_break_1",
   "branch",
   "ip_address",
   "default_log_type",
+  "section_break_hardware",
+  "model",
+  "firmware_version",
+  "column_break_hw",
+  "push_version",
   "section_break_sync",
   "last_sync_at",
+  "last_ping_at",
   "total_logs_received"
  ],
  "fields": [
@@ -41,6 +48,13 @@
    "label": "Is Active"
   },
   {
+   "default": "0",
+   "fieldname": "auto_registered",
+   "fieldtype": "Check",
+   "label": "Auto Registered",
+   "read_only": 1
+  },
+  {
    "fieldname": "column_break_1",
    "fieldtype": "Column Break"
   },
@@ -53,6 +67,7 @@
   {
    "fieldname": "ip_address",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Device IP Address"
   },
   {
@@ -61,6 +76,33 @@
    "fieldtype": "Select",
    "label": "Default Log Type",
    "options": "Auto\nIN\nOUT"
+  },
+  {
+   "fieldname": "section_break_hardware",
+   "fieldtype": "Section Break",
+   "label": "Hardware Details"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "firmware_version",
+   "fieldtype": "Data",
+   "label": "Firmware Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_hw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "push_version",
+   "fieldtype": "Data",
+   "label": "Push Version",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_sync",
@@ -75,6 +117,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "last_ping_at",
+   "fieldtype": "Datetime",
+   "label": "Last Ping At",
+   "read_only": 1
+  },
+  {
    "default": "0",
    "fieldname": "total_logs_received",
    "fieldtype": "Int",
@@ -84,7 +132,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-30 12:55:00.000000",
+ "modified": "2026-12-03 09:40:00.000000",
  "modified_by": "Administrator",
  "module": "Inceptia ERP",
  "name": "Biometric Device",
@@ -122,6 +170,5 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": [],
- "track_changes": 1
+ "states": []
 }

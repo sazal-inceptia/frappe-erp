@@ -1,5 +1,5 @@
 <style>
-	.inc-rep { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45; }
+	.inc-rep { font-family: Inter, Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45; }
 	.inc-rep-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
 	.inc-rep-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
 	.inc-rep-head p { margin: 2px 0 0; font-size: 10.5px; color: #64748b; }
@@ -17,7 +17,7 @@
 <div class="inc-rep">
 	<div class="inc-rep-head">
 		<div>
-			<h2>{%= frappe.defaults.get_default("company") || "Inceptia Technologies Limited" %}</h2>
+			<h2>{%= frappe.defaults.get_user_default("Company") || "Inceptia Technologies Limited" %}</h2>
 			<p>INCEPTIA ERP &bull; Monthly Attendance &amp; Late Summary</p>
 		</div>
 		<div class="inc-rep-meta">

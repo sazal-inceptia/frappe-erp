@@ -1,5 +1,5 @@
 <style>
-	.inc-rep { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45; }
+	.inc-rep { font-family: Inter, Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45; }
 	.inc-rep-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
 	.inc-rep-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
 	.inc-rep-head p { margin: 2px 0 0; font-size: 10.5px; color: #64748b; }
@@ -20,7 +20,7 @@
 <div class="inc-rep">
 	<div class="inc-rep-head">
 		<div>
-			<h2>{%= frappe.defaults.get_default("company") || "Inceptia Technologies Limited" %}</h2>
+			<h2>{%= frappe.defaults.get_user_default("Company") || "Inceptia Technologies Limited" %}</h2>
 			<p>INCEPTIA ERP &bull; Employee Monthly Attendance &amp; Late Details</p>
 		</div>
 		<div class="inc-rep-meta">
@@ -50,17 +50,19 @@
 		<tbody>
 			{% var total_late = 0; %}
 			{% for (var i = 0; i < data.length; i++) { var row = data[i]; total_late += (row.late_minutes || 0); %}
+			{% var late_cls = (row.late_minutes || 0) > 0 ? "inc-badge-late" : "inc-badge-ok"; %}
+			{% var status_cls = row.status === "Absent" ? "inc-badge-abs" : (row.status === "Late" ? "inc-badge-late" : "inc-badge-ok"); %}
 			<tr>
-				<td>{%= frappe.datetime.str_to_user(row.attendance_date) %}</td>
+				<td>{%= row.attendance_date ? frappe.datetime.str_to_user(row.attendance_date) : "-" %}</td>
 				<td>{%= row.day_name || "-" %}</td>
-				<td><strong>{%= row.employee_name || row.employee %}</strong></td>
+				<td><strong>{%= row.employee_name || row.employee || "-" %}</strong></td>
 				<td>{%= row.shift_start || "-" %}</td>
 				<td>{%= row.first_entry || "-" %}</td>
 				<td>{%= row.last_exit || "-" %}</td>
 				<td>{%= row.working_hours || "-" %}</td>
-				<td class="{%= (row.late_minutes || 0) > 0 ? 'inc-badge-late' : 'inc-badge-ok' %}">{%= row.late_by || "-" %}</td>
+				<td class="{%= late_cls %}">{%= row.late_by || "-" %}</td>
 				<td class="text-right">{%= row.late_minutes || 0 %}</td>
-				<td class="{%= row.status === 'Absent' ? 'inc-badge-abs' : (row.status === 'Late' ? 'inc-badge-late' : 'inc-badge-ok') %}">{%= row.status || "-" %}</td>
+				<td class="{%= status_cls %}">{%= row.status || "-" %}</td>
 			</tr>
 			{% } %}
 		</tbody>

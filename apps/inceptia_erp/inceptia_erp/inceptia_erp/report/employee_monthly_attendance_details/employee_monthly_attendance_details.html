@@ -1,0 +1,81 @@
+<style>
+	.inc-rep { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45; }
+	.inc-rep-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+	.inc-rep-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+	.inc-rep-head p { margin: 2px 0 0; font-size: 10.5px; color: #64748b; }
+	.inc-rep-meta { text-align: right; font-size: 10.5px; color: #475569; }
+	.inc-rep-meta strong { color: #0f172a; }
+	.inc-rep-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+	.inc-rep-table th { background: #0f172a; color: #ffffff; text-align: left; padding: 6px 7px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+	.inc-rep-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; font-size: 10.5px; }
+	.inc-rep-table tr:nth-child(even) td { background: #f8fafc; }
+	.inc-rep-table .text-right { text-align: right; }
+	.inc-badge-late { color: #b45309; font-weight: 600; }
+	.inc-badge-ok { color: #047857; font-weight: 600; }
+	.inc-badge-abs { color: #b91c1c; font-weight: 600; }
+	.inc-rep-foot { margin-top: 28px; display: flex; justify-content: space-between; font-size: 10.5px; color: #475569; }
+	.inc-sign { width: 28%; border-top: 1px solid #94a3b8; padding-top: 4px; text-align: center; }
+</style>
+
+<div class="inc-rep">
+	<div class="inc-rep-head">
+		<div>
+			<h2>{%= frappe.defaults.get_default("company") || "Inceptia Technologies Limited" %}</h2>
+			<p>INCEPTIA ERP &bull; Employee Monthly Attendance &amp; Late Details</p>
+		</div>
+		<div class="inc-rep-meta">
+			<div><strong>Period:</strong> {%= filters.from_date || "-" %} to {%= filters.to_date || "-" %}</div>
+			{% if (filters.employee) { %}
+			<div><strong>Employee:</strong> {%= filters.employee %}</div>
+			{% } %}
+			<div><strong>Printed:</strong> {%= frappe.datetime.str_to_user(frappe.datetime.get_today()) %}</div>
+		</div>
+	</div>
+
+	<table class="inc-rep-table">
+		<thead>
+			<tr>
+				<th>Date</th>
+				<th>Day</th>
+				<th>Employee</th>
+				<th>Shift</th>
+				<th>First Entry</th>
+				<th>Last Exit</th>
+				<th>Work Hrs</th>
+				<th>Late By</th>
+				<th class="text-right">Late (m)</th>
+				<th>Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% var total_late = 0; %}
+			{% for (var i = 0; i < data.length; i++) { var row = data[i]; total_late += (row.late_minutes || 0); %}
+			<tr>
+				<td>{%= frappe.datetime.str_to_user(row.attendance_date) %}</td>
+				<td>{%= row.day_name || "-" %}</td>
+				<td><strong>{%= row.employee_name || row.employee %}</strong></td>
+				<td>{%= row.shift_start || "-" %}</td>
+				<td>{%= row.first_entry || "-" %}</td>
+				<td>{%= row.last_exit || "-" %}</td>
+				<td>{%= row.working_hours || "-" %}</td>
+				<td class="{%= (row.late_minutes || 0) > 0 ? 'inc-badge-late' : 'inc-badge-ok' %}">{%= row.late_by || "-" %}</td>
+				<td class="text-right">{%= row.late_minutes || 0 %}</td>
+				<td class="{%= row.status === 'Absent' ? 'inc-badge-abs' : (row.status === 'Late' ? 'inc-badge-late' : 'inc-badge-ok') %}">{%= row.status || "-" %}</td>
+			</tr>
+			{% } %}
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="8" class="text-right"><strong>Total Late Minutes:</strong></td>
+				<td class="text-right"><strong>{%= total_late %}</strong></td>
+				<td></td>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="inc-rep-foot">
+		<div class="inc-sign">HR Officer</div>
+		<div class="inc-sign">Department Head</div>
+		<div class="inc-sign">Authorized Signatory</div>
+	</div>
+</div>

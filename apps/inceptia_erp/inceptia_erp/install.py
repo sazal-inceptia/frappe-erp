@@ -11,6 +11,7 @@ def after_install():
 
 	setup_task_checklist_field()
 	setup_executive_dashboard_and_workspace()
+	setup_quickbooks_accounting_workspace()
 	setup_inceptia_tax_defaults()
 	setup_inceptia_print_formats()
 	setup_inceptia_workflows()
@@ -150,3 +151,107 @@ def setup_executive_dashboard_and_workspace():
 			}
 		)
 		ws.insert(ignore_permissions=True)
+
+
+def setup_quickbooks_accounting_workspace():
+	"""Create QuickBooks-style Accounting KPI cards and Workspace."""
+	qb_cards = [
+		("QB Bank & Cash Balance", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_bank_balance"),
+		("QB Net Profit (P&L)", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_net_profit"),
+		("QB Unpaid Invoices", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_invoices"),
+		("QB Unpaid Bills", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_bills"),
+	]
+	for args in qb_cards:
+		_ensure_number_card(*args)
+
+	links = [
+		{"type": "Card Break", "label": "Sales & Customers"},
+		{"type": "Link", "label": "Invoices", "link_type": "DocType", "link_to": "Sales Invoice"},
+		{"type": "Link", "label": "Customers", "link_type": "DocType", "link_to": "Customer"},
+		{"type": "Link", "label": "Receive Payment", "link_type": "DocType", "link_to": "Payment Entry"},
+		{"type": "Link", "label": "Customer Statement", "link_type": "DocType", "link_to": "Process Statement Of Accounts"},
+		{"type": "Link", "label": "Customer Ledger", "link_type": "Report", "link_to": "Customer Ledger Summary", "is_query_report": 1},
+		{"type": "Link", "label": "A/R Aging", "link_type": "Report", "link_to": "Accounts Receivable", "is_query_report": 1},
+		{"type": "Card Break", "label": "Expenses & Vendors"},
+		{"type": "Link", "label": "Bills", "link_type": "DocType", "link_to": "Purchase Invoice"},
+		{"type": "Link", "label": "Vendors", "link_type": "DocType", "link_to": "Supplier"},
+		{"type": "Link", "label": "Operational Expenses", "link_type": "DocType", "link_to": "Operational Expense Entry"},
+		{"type": "Link", "label": "A/P Aging", "link_type": "Report", "link_to": "Accounts Payable", "is_query_report": 1},
+		{"type": "Card Break", "label": "Banking & Reports"},
+		{"type": "Link", "label": "Chart of Accounts", "link_type": "DocType", "link_to": "Account"},
+		{"type": "Link", "label": "Bank Statement Import", "link_type": "DocType", "link_to": "Bank Statement Import"},
+		{"type": "Link", "label": "Bank Reconciliation", "link_type": "DocType", "link_to": "Bank Reconciliation Tool"},
+		{"type": "Link", "label": "Journal Entries", "link_type": "DocType", "link_to": "Journal Entry"},
+		{"type": "Link", "label": "General Ledger", "link_type": "Report", "link_to": "General Ledger", "is_query_report": 1},
+		{"type": "Link", "label": "Trial Balance", "link_type": "Report", "link_to": "Trial Balance", "is_query_report": 1},
+	]
+
+	shortcuts = [
+		{"label": "Create Invoice", "type": "DocType", "link_to": "Sales Invoice", "doc_view": "New"},
+		{"label": "Record Bill", "type": "DocType", "link_to": "Purchase Invoice", "doc_view": "New"},
+		{"label": "Receive / Pay Payment", "type": "DocType", "link_to": "Payment Entry", "doc_view": "New"},
+		{"label": "Bank Deposit / Transfer", "type": "URL", "url": "/desk/quickbooks-accounting/payment-entry/view/list?payment_type=Internal%20Transfer"},
+		{"label": "Record Expense", "type": "DocType", "link_to": "Operational Expense Entry", "doc_view": "New"},
+		{"label": "Bank Book", "type": "Report", "link_to": "Bank Book", "is_query_report": 1},
+		{"label": "Cash Book", "type": "Report", "link_to": "Cash Book", "is_query_report": 1},
+		{"label": "Profit and Loss", "type": "Report", "link_to": "Profit and Loss Statement", "is_query_report": 1},
+		{"label": "Balance Sheet", "type": "Report", "link_to": "Balance Sheet", "is_query_report": 1},
+	]
+
+	content = [
+		{"id": "qbh1", "type": "header", "data": {"text": "<span class='h4'><b>Business Overview (QuickBooks View)</b></span>", "col": 12}},
+		{"id": "qbnc1", "type": "number_card", "data": {"number_card_name": "QB Bank & Cash Balance", "col": 3}},
+		{"id": "qbnc2", "type": "number_card", "data": {"number_card_name": "QB Net Profit (P&L)", "col": 3}},
+		{"id": "qbnc3", "type": "number_card", "data": {"number_card_name": "QB Unpaid Invoices", "col": 3}},
+		{"id": "qbnc4", "type": "number_card", "data": {"number_card_name": "QB Unpaid Bills", "col": 3}},
+		{"id": "qbch1", "type": "chart", "data": {"chart_name": "Profit and Loss", "col": 6}},
+		{"id": "qbch2", "type": "chart", "data": {"chart_name": "Bank Balance", "col": 6}},
+		{"id": "qbh2", "type": "header", "data": {"text": "<span class='h4'><b>Quick Actions (+ New)</b></span>", "col": 12}},
+		{"id": "qbsc1", "type": "shortcut", "data": {"shortcut_name": "Create Invoice", "col": 3}},
+		{"id": "qbsc2", "type": "shortcut", "data": {"shortcut_name": "Record Bill", "col": 3}},
+		{"id": "qbsc3", "type": "shortcut", "data": {"shortcut_name": "Receive / Pay Payment", "col": 3}},
+		{"id": "qbsc4", "type": "shortcut", "data": {"shortcut_name": "Record Expense", "col": 3}},
+		{"id": "qbsc9", "type": "shortcut", "data": {"shortcut_name": "Bank Deposit / Transfer", "col": 3}},
+		{"id": "qbsc5", "type": "shortcut", "data": {"shortcut_name": "Bank Book", "col": 3}},
+		{"id": "qbsc6", "type": "shortcut", "data": {"shortcut_name": "Cash Book", "col": 3}},
+		{"id": "qbsc7", "type": "shortcut", "data": {"shortcut_name": "Profit and Loss", "col": 3}},
+		{"id": "qbsc8", "type": "shortcut", "data": {"shortcut_name": "Balance Sheet", "col": 3}},
+		{"id": "qbh3", "type": "header", "data": {"text": "<span class='h4'><b>Customers, Vendors &amp; Banking</b></span>", "col": 12}},
+		{"id": "qbc1", "type": "card", "data": {"card_name": "Sales & Customers", "col": 4}},
+		{"id": "qbc2", "type": "card", "data": {"card_name": "Expenses & Vendors", "col": 4}},
+		{"id": "qbc3", "type": "card", "data": {"card_name": "Banking & Reports", "col": 4}},
+	]
+
+	if frappe.db.exists("Workspace", "QuickBooks Accounting"):
+		ws = frappe.get_doc("Workspace", "QuickBooks Accounting")
+		ws.links = []
+		for row in links:
+			ws.append("links", row)
+		ws.shortcuts = []
+		for row in shortcuts:
+			ws.append("shortcuts", row)
+		ws.content = json.dumps(content)
+		ws.save(ignore_permissions=True)
+		return
+
+	ws = frappe.get_doc(
+		{
+			"doctype": "Workspace",
+			"title": "QuickBooks Accounting",
+			"label": "QuickBooks Accounting",
+			"module": "Accounts",
+			"icon": "accounting",
+			"public": 1,
+			"is_hidden": 0,
+			"sequence_id": 5.0,
+			"content": json.dumps(content),
+			"number_cards": [{"number_card_name": c[0], "label": c[0]} for c in qb_cards],
+			"charts": [
+				{"chart_name": "Profit and Loss", "label": "Profit and Loss"},
+				{"chart_name": "Bank Balance", "label": "Bank Balance"},
+			],
+			"shortcuts": shortcuts,
+			"links": links,
+		}
+	)
+	ws.insert(ignore_permissions=True)

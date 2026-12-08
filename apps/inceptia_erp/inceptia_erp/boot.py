@@ -227,6 +227,19 @@ def boot_session(bootinfo):
 				)
 				dock.insert(shift_idx + 1, bio_entry)
 				app["dock"] = dock
+		elif app_name == "erpnext" and not is_boss_demo:
+			dock = list(app.get("dock") or [])
+			if not any(d.get("link_to") == "QuickBooks Accounting" for d in dock):
+				dock.append(
+					{
+						"link_type": "Sidebar",
+						"link_to": "QuickBooks Accounting",
+						"url": None,
+						"icon": "calculator-soft",
+						"title": "QuickBooks View",
+					}
+				)
+				app["dock"] = dock
 
 		if app_name in HIDDEN_SUBMODULE_APPS:
 			app["on_apps_screen"] = False
@@ -261,6 +274,23 @@ def boot_session(bootinfo):
 					"url": None,
 					"icon": "sliders-soft",
 					"title": "Biometric (ADMS)",
+					"hidden": 0,
+				},
+			)
+		erp_dock = boot_dock.get("erpnext")
+		if isinstance(erp_dock, list) and not any(d.get("link_to") == "QuickBooks Accounting" for d in erp_dock):
+			acc_idx = next(
+				(idx for idx, d in enumerate(erp_dock) if d.get("link_to") == "Accounts"),
+				0,
+			)
+			erp_dock.insert(
+				acc_idx + 1,
+				{
+					"link_type": "Sidebar",
+					"link_to": "QuickBooks Accounting",
+					"url": None,
+					"icon": "calculator-soft",
+					"title": "QuickBooks View",
 					"hidden": 0,
 				},
 			)
@@ -309,6 +339,53 @@ def boot_session(bootinfo):
 				if not (item.get("link_type") == "Dashboard" and item.get("link_to") == "Inceptia Executive")
 				and item.get("link_to") not in excluded_links
 			]
+
+	if not is_boss_demo:
+		accounts_std = module_sidebars.get("Accounts")
+		if accounts_std and accounts_std.get("workspaces"):
+			accounts_std["workspaces"] = [
+				w for w in accounts_std["workspaces"] if w != "QuickBooks Accounting"
+			]
+		if "QuickBooks Accounting" not in module_sidebars:
+			module_sidebars["QuickBooks Accounting"] = {
+				"name": "QuickBooks Accounting",
+				"module": "Accounts",
+				"label": "QuickBooks Accounting",
+				"app": "erpnext",
+				"header_icon": "calculator-soft",
+				"module_onboarding": None,
+				"customized": False,
+				"computed": True,
+				"workspaces": ["QuickBooks Accounting"],
+				"items": [
+					{"key": "Link|Workspace|QuickBooks Accounting||", "label": "Overview", "link_to": "QuickBooks Accounting", "link_type": "Workspace", "type": "Link", "icon": "home"},
+					{"key": "qb_sales_hdr", "label": "Sales & Customers", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|DocType|Sales Invoice||", "label": "Invoices", "link_to": "Sales Invoice", "link_type": "DocType", "type": "Link", "icon": "file-text", "child": 1},
+					{"key": "Link|DocType|Customer||", "label": "Customers", "link_to": "Customer", "link_type": "DocType", "type": "Link", "icon": "users", "child": 1},
+					{"key": "Link|DocType|Payment Entry||", "label": "Receive / Pay", "link_to": "Payment Entry", "link_type": "DocType", "type": "Link", "icon": "banknote", "child": 1, "route_options": '{"payment_type": ["in", ["Receive", "Pay"]]}'},
+					{"key": "Link|DocType|Process Statement Of Accounts||", "label": "Customer Statement", "link_to": "Process Statement Of Accounts", "link_type": "DocType", "type": "Link", "icon": "file-spreadsheet", "child": 1},
+					{"key": "Link|Report|Customer Ledger Summary||", "label": "Customer Ledger", "link_to": "Customer Ledger Summary", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
+					{"key": "qb_exp_hdr", "label": "Expenses & Vendors", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|DocType|Purchase Invoice||", "label": "Bills", "link_to": "Purchase Invoice", "link_type": "DocType", "type": "Link", "icon": "receipt-text", "child": 1},
+					{"key": "Link|DocType|Supplier||", "label": "Vendors", "link_to": "Supplier", "link_type": "DocType", "type": "Link", "icon": "truck", "child": 1},
+					{"key": "Link|DocType|Operational Expense Entry||", "label": "Expenses", "link_to": "Operational Expense Entry", "link_type": "DocType", "type": "Link", "icon": "wallet", "child": 1},
+					{"key": "qb_bank_hdr", "label": "Banking & Accounting", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|DocType|Account||", "label": "Chart of Accounts", "link_to": "Account", "link_type": "DocType", "type": "Link", "icon": "vault", "child": 1},
+					{"key": "Link|Report|Bank Book||", "label": "Bank Book", "link_to": "Bank Book", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Cash Book||", "label": "Cash Book", "link_to": "Cash Book", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|DocType|Payment Entry|Transfer|", "label": "Bank Deposit / Transfer", "link_to": "Payment Entry", "link_type": "DocType", "type": "Link", "icon": "arrow-left-right", "child": 1, "route_options": '{"payment_type": "Internal Transfer"}'},
+					{"key": "Link|DocType|Bank Statement Import||", "label": "Bank Statement Import", "link_to": "Bank Statement Import", "link_type": "DocType", "type": "Link", "icon": "upload", "child": 1},
+					{"key": "Link|DocType|Bank Reconciliation Tool||", "label": "Bank Reconciliation", "link_to": "Bank Reconciliation Tool", "link_type": "DocType", "type": "Link", "icon": "check-circle", "child": 1},
+					{"key": "Link|DocType|Journal Entry||", "label": "Journal Entries", "link_to": "Journal Entry", "link_type": "DocType", "type": "Link", "icon": "notebook-pen", "child": 1},
+					{"key": "qb_rep_hdr", "label": "Reports", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|Report|Profit and Loss Statement||", "label": "Profit and Loss", "link_to": "Profit and Loss Statement", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Balance Sheet||", "label": "Balance Sheet", "link_to": "Balance Sheet", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Accounts Receivable||", "label": "A/R Aging", "link_to": "Accounts Receivable", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
+					{"key": "Link|Report|Accounts Payable||", "label": "A/P Aging", "link_to": "Accounts Payable", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Purchase Invoice"}},
+					{"key": "Link|Report|General Ledger||", "label": "General Ledger", "link_to": "General Ledger", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Trial Balance||", "label": "Trial Balance", "link_to": "Trial Balance", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+				],
+			}
 
 	if not is_boss_demo and "Biometric Attendance" not in module_sidebars:
 		module_sidebars["Biometric Attendance"] = {

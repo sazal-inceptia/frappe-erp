@@ -19,6 +19,7 @@ app_license = "GPL-3.0"
 app_logo_url = "/assets/inceptia_erp/images/inceptia-logo.svg"
 
 app_include_css = _asset_url("css/inceptia_desk.css")
+app_include_js = _asset_url("js/inceptia_desk.js")
 web_include_css = _asset_url("css/inceptia_web.css")
 
 add_to_apps_screen = [
@@ -41,6 +42,7 @@ add_to_apps_screen = [
 after_install = "inceptia_erp.install.after_install"
 after_migrate = ["inceptia_erp.install.after_migrate"]
 boot_session = "inceptia_erp.boot.boot_session"
+on_session_creation = "inceptia_erp.boot.on_session_creation"
 override_whitelisted_methods = {
 	"frappe.apps.get_apps": "inceptia_erp.boot.get_apps",
 }

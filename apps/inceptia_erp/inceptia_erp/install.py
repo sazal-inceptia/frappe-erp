@@ -232,6 +232,7 @@ def setup_quickbooks_accounting_workspace():
 			ws.append("shortcuts", row)
 		ws.content = json.dumps(content)
 		ws.save(ignore_permissions=True)
+		setup_quickbooks_accounting_permissions()
 		return
 
 	ws = frappe.get_doc(
@@ -255,3 +256,32 @@ def setup_quickbooks_accounting_workspace():
 		}
 	)
 	ws.insert(ignore_permissions=True)
+	setup_quickbooks_accounting_permissions()
+
+
+def setup_quickbooks_accounting_permissions():
+	"""Ensure Accounts Manager / Accounts User have full access to QuickBooks View tools."""
+	from frappe.permissions import add_permission, update_permission_property
+
+	grants = [
+		("Bank Statement Import", "Accounts Manager", {"read": 1, "write": 1, "create": 1, "delete": 1}),
+		("Bank Statement Import", "Accounts User", {"read": 1, "write": 1, "create": 1}),
+		("Bank Reconciliation Tool", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+		("Bank Reconciliation Tool", "Accounts User", {"read": 1, "write": 1, "create": 1}),
+		("Customer", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+		("Supplier", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+	]
+	for doctype, role, perms in grants:
+		if not frappe.db.exists("DocType", doctype) or not frappe.db.exists("Role", role):
+			continue
+		add_permission(doctype, role, 0)
+		for key, val in perms.items():
+			update_permission_property(doctype, role, 0, key, val)
+
+	if frappe.db.exists("User", "accounts@inceptia.tech"):
+		if frappe.db.exists("Company", "Inceptia Technologies Limited"):
+			frappe.defaults.set_user_default("Company", "Inceptia Technologies Limited", user="accounts@inceptia.tech")
+		acc_user = frappe.get_doc("User", "accounts@inceptia.tech")
+		if any(r.role == "Purchase Manager" for r in acc_user.roles):
+			acc_user.roles = [r for r in acc_user.roles if r.role != "Purchase Manager"]
+			acc_user.save(ignore_permissions=True)

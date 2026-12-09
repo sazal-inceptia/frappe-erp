@@ -172,6 +172,22 @@ def _get_blocked_modules(user: str, is_admin: bool) -> set[str]:
 	return set(frappe.get_all("Block Module", filters={"parent": user}, pluck="module") or [])
 
 
+def _is_accountant_only(user_roles: set[str], is_admin: bool, is_boss_demo: bool) -> bool:
+	if is_admin or is_boss_demo:
+		return False
+	has_accounts = bool(user_roles & {"Accounts Manager", "Accounts User"})
+	other_module_roles = {
+		"Sales Manager",
+		"Purchase Manager",
+		"Stock Manager",
+		"HR Manager",
+		"Projects Manager",
+		"Manufacturing Manager",
+		"Loan Manager",
+	}
+	return has_accounts and not (user_roles & other_module_roles)
+
+
 def boot_session(bootinfo):
 	"""Keep only core modules on Main Desk and enforce role-based app visibility.
 
@@ -186,6 +202,7 @@ def boot_session(bootinfo):
 	user_roles = set(frappe.get_roles(user))
 	is_admin = user == "Administrator" or "System Manager" in user_roles
 	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	is_accountant_only = _is_accountant_only(user_roles, is_admin, is_boss_demo)
 	blocked_modules = _get_blocked_modules(user, is_admin)
 
 	for app in app_data:
@@ -228,22 +245,33 @@ def boot_session(bootinfo):
 				dock.insert(shift_idx + 1, bio_entry)
 				app["dock"] = dock
 		elif app_name == "erpnext" and not is_boss_demo:
-			dock = list(app.get("dock") or [])
-			if not any(d.get("link_to") == "QuickBooks Accounting" for d in dock):
-				dock.append(
-					{
-						"link_type": "Sidebar",
-						"link_to": "QuickBooks Accounting",
-						"url": None,
-						"icon": "calculator-soft",
-						"title": "QuickBooks View",
-					}
-				)
+			if is_accountant_only:
+				app["dock"] = []
+			else:
+				dock = list(app.get("dock") or [])
+				if not any(d.get("link_to") == "QuickBooks Accounting" for d in dock):
+					dock.append(
+						{
+							"link_type": "Sidebar",
+							"link_to": "QuickBooks Accounting",
+							"url": None,
+							"icon": "calculator-soft",
+							"title": "QuickBooks View",
+						}
+					)
 				app["dock"] = dock
 
 		if app_name in HIDDEN_SUBMODULE_APPS:
 			app["on_apps_screen"] = False
 			continue
+
+		if is_accountant_only:
+			app["dock"] = []
+			if app_name == "accounting":
+				app["app_route"] = "/desk/quickbooks-accounting"
+			else:
+				app["on_apps_screen"] = False
+				continue
 
 		if app_name in CORE_APP_ORDER:
 			app["sequence_id"] = CORE_APP_ORDER[app_name]
@@ -258,6 +286,10 @@ def boot_session(bootinfo):
 
 	if is_boss_demo:
 		bootinfo["dock"] = {}
+	elif is_accountant_only:
+		bootinfo["dock"] = {}
+		bootinfo["inceptia_accountant_only"] = True
+		bootinfo["home_page"] = "/desk/quickbooks-accounting"
 	else:
 		boot_dock = bootinfo.get("dock") or {}
 		hrms_dock = boot_dock.get("hrms")
@@ -294,6 +326,12 @@ def boot_session(bootinfo):
 					"hidden": 0,
 				},
 			)
+		if is_accountant_only and isinstance(erp_dock, list):
+			filtered_erp_dock = [
+				d for d in erp_dock if d.get("link_to") in ("QuickBooks Accounting", "Accounts")
+			]
+			filtered_erp_dock.sort(key=lambda d: 0 if d.get("link_to") == "QuickBooks Accounting" else 1)
+			boot_dock["erpnext"] = filtered_erp_dock
 
 	app_data.sort(key=lambda entry: entry.get("sequence_id") or 100)
 
@@ -358,32 +396,32 @@ def boot_session(bootinfo):
 				"computed": True,
 				"workspaces": ["QuickBooks Accounting"],
 				"items": [
-					{"key": "Link|Workspace|QuickBooks Accounting||", "label": "Overview", "link_to": "QuickBooks Accounting", "link_type": "Workspace", "type": "Link", "icon": "home"},
-					{"key": "qb_sales_hdr", "label": "Sales & Customers", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|Workspace|QuickBooks Accounting||", "label": "Overview", "link_to": "QuickBooks Accounting", "link_type": "Workspace", "type": "Link", "icon": "house"},
+					{"key": "qb_sales_hdr", "label": "Sales & Customers", "type": "Section Break", "icon": "users", "collapsible": 1, "indent": 1},
 					{"key": "Link|DocType|Sales Invoice||", "label": "Invoices", "link_to": "Sales Invoice", "link_type": "DocType", "type": "Link", "icon": "file-text", "child": 1},
 					{"key": "Link|DocType|Customer||", "label": "Customers", "link_to": "Customer", "link_type": "DocType", "type": "Link", "icon": "users", "child": 1},
 					{"key": "Link|DocType|Payment Entry||", "label": "Receive / Pay", "link_to": "Payment Entry", "link_type": "DocType", "type": "Link", "icon": "banknote", "child": 1, "route_options": '{"payment_type": ["in", ["Receive", "Pay"]]}'},
 					{"key": "Link|DocType|Process Statement Of Accounts||", "label": "Customer Statement", "link_to": "Process Statement Of Accounts", "link_type": "DocType", "type": "Link", "icon": "file-spreadsheet", "child": 1},
-					{"key": "Link|Report|Customer Ledger Summary||", "label": "Customer Ledger", "link_to": "Customer Ledger Summary", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
-					{"key": "qb_exp_hdr", "label": "Expenses & Vendors", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "Link|Report|Customer Ledger Summary||", "label": "Customer Ledger", "link_to": "Customer Ledger Summary", "link_type": "Report", "type": "Link", "icon": "book-open", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
+					{"key": "qb_exp_hdr", "label": "Expenses & Vendors", "type": "Section Break", "icon": "wallet", "collapsible": 1, "indent": 1},
 					{"key": "Link|DocType|Purchase Invoice||", "label": "Bills", "link_to": "Purchase Invoice", "link_type": "DocType", "type": "Link", "icon": "receipt-text", "child": 1},
-					{"key": "Link|DocType|Supplier||", "label": "Vendors", "link_to": "Supplier", "link_type": "DocType", "type": "Link", "icon": "truck", "child": 1},
+					{"key": "Link|DocType|Supplier||", "label": "Vendors", "link_to": "Supplier", "link_type": "DocType", "type": "Link", "icon": "building-2", "child": 1},
 					{"key": "Link|DocType|Operational Expense Entry||", "label": "Expenses", "link_to": "Operational Expense Entry", "link_type": "DocType", "type": "Link", "icon": "wallet", "child": 1},
-					{"key": "qb_bank_hdr", "label": "Banking & Accounting", "type": "Section Break", "collapsible": 1, "indent": 1},
+					{"key": "qb_bank_hdr", "label": "Banking & Accounting", "type": "Section Break", "icon": "landmark", "collapsible": 1, "indent": 1},
 					{"key": "Link|DocType|Account||", "label": "Chart of Accounts", "link_to": "Account", "link_type": "DocType", "type": "Link", "icon": "vault", "child": 1},
-					{"key": "Link|Report|Bank Book||", "label": "Bank Book", "link_to": "Bank Book", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
-					{"key": "Link|Report|Cash Book||", "label": "Cash Book", "link_to": "Cash Book", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Bank Book||", "label": "Bank Book", "link_to": "Bank Book", "link_type": "Report", "type": "Link", "icon": "landmark", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Cash Book||", "label": "Cash Book", "link_to": "Cash Book", "link_type": "Report", "type": "Link", "icon": "coins", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
 					{"key": "Link|DocType|Payment Entry|Transfer|", "label": "Bank Deposit / Transfer", "link_to": "Payment Entry", "link_type": "DocType", "type": "Link", "icon": "arrow-left-right", "child": 1, "route_options": '{"payment_type": "Internal Transfer"}'},
 					{"key": "Link|DocType|Bank Statement Import||", "label": "Bank Statement Import", "link_to": "Bank Statement Import", "link_type": "DocType", "type": "Link", "icon": "upload", "child": 1},
-					{"key": "Link|DocType|Bank Reconciliation Tool||", "label": "Bank Reconciliation", "link_to": "Bank Reconciliation Tool", "link_type": "DocType", "type": "Link", "icon": "check-circle", "child": 1},
+					{"key": "Link|DocType|Bank Reconciliation Tool||", "label": "Bank Reconciliation", "link_to": "Bank Reconciliation Tool", "link_type": "DocType", "type": "Link", "icon": "circle-check", "child": 1},
 					{"key": "Link|DocType|Journal Entry||", "label": "Journal Entries", "link_to": "Journal Entry", "link_type": "DocType", "type": "Link", "icon": "notebook-pen", "child": 1},
-					{"key": "qb_rep_hdr", "label": "Reports", "type": "Section Break", "collapsible": 1, "indent": 1},
-					{"key": "Link|Report|Profit and Loss Statement||", "label": "Profit and Loss", "link_to": "Profit and Loss Statement", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
-					{"key": "Link|Report|Balance Sheet||", "label": "Balance Sheet", "link_to": "Balance Sheet", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
-					{"key": "Link|Report|Accounts Receivable||", "label": "A/R Aging", "link_to": "Accounts Receivable", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
-					{"key": "Link|Report|Accounts Payable||", "label": "A/P Aging", "link_to": "Accounts Payable", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Purchase Invoice"}},
-					{"key": "Link|Report|General Ledger||", "label": "General Ledger", "link_to": "General Ledger", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
-					{"key": "Link|Report|Trial Balance||", "label": "Trial Balance", "link_to": "Trial Balance", "link_type": "Report", "type": "Link", "icon": "table", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "qb_rep_hdr", "label": "Reports", "type": "Section Break", "icon": "sheet", "collapsible": 1, "indent": 1},
+					{"key": "Link|Report|Profit and Loss Statement||", "label": "Profit and Loss", "link_to": "Profit and Loss Statement", "link_type": "Report", "type": "Link", "icon": "trending-up", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Balance Sheet||", "label": "Balance Sheet", "link_to": "Balance Sheet", "link_type": "Report", "type": "Link", "icon": "scale", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Accounts Receivable||", "label": "A/R Aging", "link_to": "Accounts Receivable", "link_type": "Report", "type": "Link", "icon": "clock", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
+					{"key": "Link|Report|Accounts Payable||", "label": "A/P Aging", "link_to": "Accounts Payable", "link_type": "Report", "type": "Link", "icon": "hourglass", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Purchase Invoice"}},
+					{"key": "Link|Report|General Ledger||", "label": "General Ledger", "link_to": "General Ledger", "link_type": "Report", "type": "Link", "icon": "list", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
+					{"key": "Link|Report|Trial Balance||", "label": "Trial Balance", "link_to": "Trial Balance", "link_type": "Report", "type": "Link", "icon": "calculator", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
 				],
 			}
 
@@ -460,6 +498,17 @@ def boot_session(bootinfo):
 
 
 @frappe.whitelist()
+def on_session_creation(login_manager):
+	"""Redirect pure accountant users straight to QuickBooks View on login."""
+	user = frappe.session.user
+	user_roles = set(frappe.get_roles(user))
+	is_admin = user == "Administrator" or "System Manager" in user_roles
+	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	if _is_accountant_only(user_roles, is_admin, is_boss_demo):
+		frappe.local.flags.home_page = "/desk/quickbooks-accounting"
+		frappe.local.response["home_page"] = "/desk/quickbooks-accounting"
+
+
 def get_apps():
 	"""Return filtered, renamed, and role-scoped apps for SPA Apps switchers (Helpdesk/Insights)."""
 	from frappe.apps import get_apps as _core_get_apps
@@ -468,12 +517,16 @@ def get_apps():
 	user_roles = set(frappe.get_roles(user))
 	is_admin = user == "Administrator" or "System Manager" in user_roles
 	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	is_accountant_only = _is_accountant_only(user_roles, is_admin, is_boss_demo)
 	blocked_modules = _get_blocked_modules(user, is_admin)
 
 	filtered = []
 	for app in _core_get_apps() or []:
 		app_name = app.get("name")
 		if app_name in HIDDEN_SUBMODULE_APPS:
+			continue
+
+		if is_accountant_only and app_name != "accounting":
 			continue
 
 		allowed_roles = APP_ALLOWED_ROLES.get(app_name)

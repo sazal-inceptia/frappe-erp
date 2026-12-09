@@ -55,6 +55,8 @@ def _ensure_number_card(
 	method=None,
 ):
 	if frappe.db.exists("Number Card", name):
+		if document_type and not frappe.db.get_value("Number Card", name, "document_type"):
+			frappe.db.set_value("Number Card", name, "document_type", document_type, update_modified=False)
 		return
 	doc = frappe.get_doc(
 		{
@@ -156,10 +158,10 @@ def setup_executive_dashboard_and_workspace():
 def setup_quickbooks_accounting_workspace():
 	"""Create QuickBooks-style Accounting KPI cards and Workspace."""
 	qb_cards = [
-		("QB Bank & Cash Balance", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_bank_balance"),
-		("QB Net Profit (P&L)", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_net_profit"),
-		("QB Unpaid Invoices", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_invoices"),
-		("QB Unpaid Bills", None, None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_bills"),
+		("QB Bank & Cash Balance", "Account", None, None, None, "Custom", "inceptia_erp.api.get_qb_bank_balance"),
+		("QB Net Profit (P&L)", "GL Entry", None, None, None, "Custom", "inceptia_erp.api.get_qb_net_profit"),
+		("QB Unpaid Invoices", "Sales Invoice", None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_invoices"),
+		("QB Unpaid Bills", "Purchase Invoice", None, None, None, "Custom", "inceptia_erp.api.get_qb_unpaid_bills"),
 	]
 	for args in qb_cards:
 		_ensure_number_card(*args)

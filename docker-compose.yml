@@ -167,6 +167,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     volumes:
       - sites_data:/home/frappe/frappe-bench/sites
+      - ./apps:/home/frappe/frappe-bench/apps
       - ./logs:/home/frappe/frappe-bench/logs
       - ./backups:/home/frappe/frappe-bench/backups
       - ./scripts:/home/frappe/frappe-bench/scripts:ro
@@ -391,7 +392,9 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - frappe_net
+      frappe_net:
+        aliases:
+          - ${SITE_NAME:-erp.localhost}
 
   # ------------------------------------------------------------------
   # 14. AUTOMATED BACKUP SERVICE

@@ -145,7 +145,7 @@ def get_actual_transactions(dimension_name, filters):
 			& (gle.voucher_type != "Period Closing Voucher")
 			& (budget[budget_against] == dimension_name)
 		)
-		.groupby(gle.name)
+		.groupby(gle.name, budget[budget_against])
 		.orderby(gle.fiscal_year)
 	)
 

@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 13:40:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "security_type",
+  "mode",
+  "bank_name",
+  "instrument_no",
+  "amount",
+  "issue_date",
+  "expiry_date",
+  "release_status"
+ ],
+ "fields": [
+  {
+   "default": "EMD / Bid Bond",
+   "fieldname": "security_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Security Type",
+   "options": "EMD / Bid Bond\nPerformance Guarantee (PG)\nBank Guarantee (BG)",
+   "reqd": 1
+  },
+  {
+   "default": "Pay Order",
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Mode",
+   "options": "Pay Order\nBank Guarantee\nCash\nBank Transfer"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bank Name"
+  },
+  {
+   "fieldname": "instrument_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Instrument / BG No"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Issue Date"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expiry Date"
+  },
+  {
+   "default": "Active",
+   "fieldname": "release_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Release Status",
+   "options": "Active\nRefunded\nForfeited\nExpired"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 13:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inceptia ERP",
+ "name": "Tender Security Deposit",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

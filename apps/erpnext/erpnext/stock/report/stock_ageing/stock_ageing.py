@@ -323,7 +323,10 @@ class FIFOSlots:
 			self._prefetch_batchwise_valuations()
 			self._prefetch_valuation_methods()
 
-		with frappe.db.unbuffered_cursor():
+		from contextlib import nullcontext
+
+		cursor_ctx = nullcontext() if frappe.db.db_type == "postgres" else frappe.db.unbuffered_cursor()
+		with cursor_ctx:
 			if stock_ledger_entries is None:
 				stock_ledger_entries = self._get_stock_ledger_entries()
 
@@ -1161,7 +1164,7 @@ class FIFOSlots:
 
 		sle_query = sle_query.orderby(sle.posting_datetime, sle.creation)
 
-		return sle_query.run(as_dict=True, as_iterator=True)
+		return sle_query.run(as_dict=True, as_iterator=(frappe.db.db_type != "postgres"))
 
 	def _get_bundle_wise_serial_nos(self) -> dict:
 		bundle = frappe.qb.DocType("Serial and Batch Bundle")

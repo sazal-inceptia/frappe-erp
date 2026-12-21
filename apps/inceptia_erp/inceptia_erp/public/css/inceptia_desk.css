@@ -1,0 +1,16 @@
+/* Inceptia ERP — Desk Custom CSS (ready for future theme overrides) */
+
+:root {
+	--inceptia-primary: #0f172a;
+	--inceptia-accent: #0284c7;
+}
+
+body.inceptia-accountant-only .sidebar-header .drop-icon,
+body.inceptia-accountant-only .body-sidebar .sidebar-header + .dropdown-menu {
+	display: none !important;
+}
+
+body.inceptia-accountant-only .sidebar-header {
+	pointer-events: none;
+	cursor: default;
+}

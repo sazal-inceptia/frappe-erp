@@ -72,4 +72,15 @@ RETURNS bigint AS $$
   SELECT EXTRACT(EPOCH FROM ts)::bigint;
 $$ LANGUAGE SQL STABLE PARALLEL SAFE;
 
+-- 8. MONTHNAME(date/timestamp) -> full English month name (e.g. 'January')
+CREATE OR REPLACE FUNCTION monthname(d date)
+RETURNS text AS $$
+  SELECT trim(to_char(d, 'Month'));
+$$ LANGUAGE SQL IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION monthname(ts timestamp)
+RETURNS text AS $$
+  SELECT trim(to_char(ts, 'Month'));
+$$ LANGUAGE SQL IMMUTABLE PARALLEL SAFE;
+
 \echo 'MySQL/MariaDB compatibility functions registered in template1.'

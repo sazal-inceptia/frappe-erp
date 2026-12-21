@@ -19,6 +19,11 @@ htmlcov/
 node_modules/
 dist/
 build/
+apps/frappe/frappe/public/
+apps/erpnext/erpnext/public/
+apps/hrms/hrms/public/
+apps/insights/insights/public/frontend/
+apps/helpdesk/helpdesk/public/desk/
 
 # Backups & site uploads
 backups/*

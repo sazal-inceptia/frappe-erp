@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_auto_repeat": 1,
  "allow_import": 1,
  "autoname": "TASK-.YYYY.-.#####",
  "creation": "2013-01-29 19:25:50",
@@ -36,6 +37,8 @@
   "is_milestone",
   "sb_details",
   "description",
+  "checklist_section",
+  "checklist",
   "dependencies_tab",
   "sb_depends_on",
   "depends_on",
@@ -226,6 +229,18 @@
    "oldfieldtype": "Text Editor",
    "print_width": "300px",
    "width": "300px"
+  },
+  {
+   "collapsible": 0,
+   "fieldname": "checklist_section",
+   "fieldtype": "Section Break",
+   "label": "Task Checklist"
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Table",
+   "label": "Checklist",
+   "options": "Task Checklist Item"
   },
   {
    "fieldname": "sb_depends_on",

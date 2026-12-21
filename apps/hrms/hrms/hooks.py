@@ -17,7 +17,7 @@ add_to_apps_screen = [
 		"route": app_home,
 		"setup_wizard_text": "Let's build a workplace your team will love.",
 		"has_permission": "hrms.hr.utils.check_app_permission",
-		"sequence_id": 10,
+		"sequence_id": 11,
 	},
 	{
 		"name": "recruitment",
@@ -25,7 +25,7 @@ add_to_apps_screen = [
 		"title": "Recruitment",
 		"route": "/desk/recruitment",
 		"has_permission": "hrms.hr.utils.check_app_permission",
-		"sequence_id": 11,
+		"sequence_id": 12,
 	},
 	{
 		"name": "performance",
@@ -33,7 +33,7 @@ add_to_apps_screen = [
 		"title": "Performance",
 		"route": "/desk/performance",
 		"has_permission": "hrms.hr.utils.check_app_permission",
-		"sequence_id": 12,
+		"sequence_id": 13,
 	},
 	{
 		"name": "payroll",
@@ -41,7 +41,7 @@ add_to_apps_screen = [
 		"title": "Payroll",
 		"route": "/desk/payroll",
 		"has_permission": "hrms.hr.utils.check_app_permission",
-		"sequence_id": 13,
+		"sequence_id": 14,
 	},
 	{
 		"name": "expense",
@@ -49,7 +49,7 @@ add_to_apps_screen = [
 		"title": "Expense",
 		"route": "/desk/expenses",
 		"has_permission": "hrms.hr.utils.check_app_permission",
-		"sequence_id": 14,
+		"sequence_id": 15,
 	},
 ]
 

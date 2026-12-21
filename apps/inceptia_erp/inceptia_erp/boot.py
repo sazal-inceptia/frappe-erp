@@ -496,6 +496,39 @@ def boot_session(bootinfo):
 			if (canonical_shell.get("Report") or {}).get(report_name):
 				canonical_shell["Report"][report_name] = "Biometric Attendance"
 
+	if is_accountant_only:
+		qb_sidebar = module_sidebars.get("QuickBooks Accounting")
+		bootinfo["module_sidebars"] = (
+			{"QuickBooks Accounting": qb_sidebar} if qb_sidebar else {}
+		)
+		allowed_reports = bootinfo.get("allowed_reports") or {}
+		qb_extra_reports = {"Bank Book", "Cash Book"}
+		bootinfo["allowed_reports"] = {
+			name: meta
+			for name, meta in allowed_reports.items()
+			if (meta or {}).get("module") == "Accounts" or name in qb_extra_reports
+		}
+		bootinfo["page_info"] = {}
+		bootinfo["inceptia_allowed_search_doctypes"] = [
+			"Sales Invoice",
+			"Customer",
+			"Payment Entry",
+			"Process Statement Of Accounts",
+			"Purchase Invoice",
+			"Supplier",
+			"Operational Expense Entry",
+			"Account",
+			"Bank Account",
+			"Bank Transaction",
+			"Bank Statement Import",
+			"Bank Reconciliation Tool",
+			"Journal Entry",
+			"Cost Center",
+			"Mode of Payment",
+			"Sales Taxes and Charges Template",
+			"Purchase Taxes and Charges Template",
+		]
+
 
 def on_session_creation(login_manager):
 	"""Redirect pure accountant users straight to QuickBooks View on login."""

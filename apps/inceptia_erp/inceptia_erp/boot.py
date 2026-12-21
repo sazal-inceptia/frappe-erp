@@ -530,7 +530,6 @@ def boot_session(bootinfo):
 		]
 
 
-@frappe.whitelist()
 def on_session_creation(login_manager):
 	"""Redirect pure accountant users straight to QuickBooks View on login."""
 	user = frappe.session.user
@@ -542,6 +541,7 @@ def on_session_creation(login_manager):
 		frappe.local.response["home_page"] = "/desk/quickbooks-accounting"
 
 
+@frappe.whitelist()
 def get_apps():
 	"""Return filtered, renamed, and role-scoped apps for SPA Apps switchers (Helpdesk/Insights)."""
 	from frappe.apps import get_apps as _core_get_apps

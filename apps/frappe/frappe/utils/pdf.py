@@ -5,6 +5,7 @@ import contextlib
 import io
 import mimetypes
 import os
+import re
 import subprocess
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
@@ -104,6 +105,38 @@ def pdf_footer_html(soup, head, content, styles, html_id, css, path=None):
 	)
 
 
+def _rewrite_pdf_asset_urls(html: str) -> str:
+	"""Rewrite browser-facing request origin URLs for /assets and /files to the site's real canonical URL
+	so wkhtmltopdf inside Docker can fetch them via internal DNS instead of hitting an unreachable host/port.
+	"""
+	if not html:
+		return html
+
+	canonical_url = get_url(allow_header_override=False).rstrip("/")
+	canonical_host = urlparse(canonical_url).hostname
+	if not canonical_url or not canonical_host:
+		return html
+
+	# Resolve symlinked site names (e.g. sites/localhost -> sites/erp.localhost)
+	real_site = os.path.basename(os.path.realpath(frappe.get_site_path()))
+	target_url = f"http://{real_site}" if canonical_host in ("localhost", "127.0.0.1") and real_site else canonical_url
+
+	hosts = {canonical_host, real_site}
+	if request := getattr(frappe.local, "request", None):
+		if request_host := getattr(request, "host", None):
+			hosts.add(request_host.split(":", 1)[0])
+
+	# Nginx forwards `Host $host` without the browser port (e.g. `:8080`), so match optional ports.
+	for host in sorted((h for h in hosts if h), key=len, reverse=True):
+		html = re.sub(
+			rf"https?://{re.escape(host)}(?::\d+)?(?=/(?:assets|files)/)",
+			target_url,
+			html,
+		)
+
+	return html
+
+
 def get_pdf(html, options=None, output: PdfWriter | None = None, smart_shrinking: bool = False):
 	"""Render `html` to PDF.
 
@@ -111,6 +144,7 @@ def get_pdf(html, options=None, output: PdfWriter | None = None, smart_shrinking
 	        clipping the overflow.
 	"""
 	html = scrub_urls(html)
+	html = _rewrite_pdf_asset_urls(html)
 	html, options = prepare_options(html, options)
 
 	options.update({"disable-javascript": "", "disable-local-file-access": ""})

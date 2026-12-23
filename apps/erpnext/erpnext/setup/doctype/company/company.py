@@ -1029,6 +1029,7 @@ def add_node():
 
 def get_all_transactions_annual_history(company):
 	out = {}
+	one_year_ago = add_months(today(), -12)
 
 	items = frappe.db.sql(
 		"""
@@ -1055,24 +1056,24 @@ def get_all_transactions_annual_history(company):
 
 			UNION ALL
 
-			select name, creation as transaction_date, company
+			select name, cast(creation as date) as transaction_date, company
 			from `tabIssue`
 
 			UNION ALL
 
-			select name, creation as transaction_date, company
+			select name, cast(creation as date) as transaction_date, company
 			from `tabProject`
 		) t
 
 		where
 			company=%s
 			and
-			transaction_date > date_sub(curdate(), interval 1 year)
+			transaction_date > %s
 
 		group by
 			transaction_date
 			""",
-		(company),
+		(company, one_year_ago),
 		as_dict=True,
 	)
 

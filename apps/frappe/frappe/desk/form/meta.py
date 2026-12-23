@@ -208,6 +208,13 @@ class FormMeta(Meta):
 			update={"doctype": ":Print Format"},
 		)
 
+		# PostgreSQL returns JSON columns as Python list/dict, which breaks client-side
+		# frappe.model.add_to_locals() (it treats arrays as child table rows).
+		for pf in print_formats:
+			for key, value in list(pf.items()):
+				if isinstance(value, (list, dict)):
+					pf[key] = frappe.as_json(value)
+
 		self.set("__print_formats", print_formats)
 
 	def load_workflows(self):

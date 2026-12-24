@@ -545,7 +545,13 @@ body.inceptia-accountant-only .sidebar-header {
 }
 
 [data-theme="light"] .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row),
-:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) {
+[data-theme="light"] .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .row-check,
+[data-theme="light"] .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .row-index,
+[data-theme="light"] .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .col:last-child,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row),
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .row-check,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .row-index,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:nth-child(even) .data-row:not(.editable-row) .col:last-child {
 	background-color: var(--inceptia-row-alt);
 }
 
@@ -559,8 +565,259 @@ body.inceptia-accountant-only .sidebar-header {
 }
 
 [data-theme="light"] .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover,
-:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover {
+[data-theme="light"] .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .row-check,
+[data-theme="light"] .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .row-index,
+[data-theme="light"] .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .col:last-child,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .row-check,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .row-index,
+:root:not([data-theme="dark"]) .form-grid .grid-body .grid-row:not(.grid-row-open) .data-row:not(.editable-row):hover .col:last-child {
 	background-color: var(--inceptia-row-hover);
+}
+
+[data-theme="light"] .form-grid .grid-empty,
+:root:not([data-theme="dark"]) .form-grid .grid-empty {
+	background-color: var(--inceptia-surface);
+	color: var(--inceptia-text-muted);
+	font-size: 12.5px;
+	border-bottom-left-radius: var(--inceptia-card-radius);
+	border-bottom-right-radius: var(--inceptia-card-radius);
+}
+
+/* =========================================================================
+ * Form Tabs Bar & CRM Tab Sections (Address & Contact, Activities, Notes)
+ * ========================================================================= */
+[data-theme="light"] .form-tabs-list,
+:root:not([data-theme="dark"]) .form-tabs-list {
+	background-color: var(--inceptia-surface);
+	border-bottom: 1px solid var(--inceptia-border);
+	padding: 0 8px;
+}
+
+[data-theme="light"] .form-tabs-list .form-tabs .nav-item .nav-link,
+:root:not([data-theme="dark"]) .form-tabs-list .form-tabs .nav-item .nav-link {
+	background-color: transparent;
+	color: var(--inceptia-text-muted);
+	font-size: 13px;
+	font-weight: 500;
+	margin: 0 12px;
+	padding: 10px 2px 9px 2px;
+	border-bottom: 2px solid transparent;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="light"] .form-tabs-list .form-tabs .nav-item .nav-link:hover,
+:root:not([data-theme="dark"]) .form-tabs-list .form-tabs .nav-item .nav-link:hover {
+	color: var(--inceptia-text-primary);
+	border-bottom-color: var(--inceptia-border);
+}
+
+[data-theme="light"] .form-tabs-list .form-tabs .nav-item .nav-link.active,
+:root:not([data-theme="dark"]) .form-tabs-list .form-tabs .nav-item .nav-link.active {
+	color: var(--inceptia-accent);
+	font-weight: 600;
+	border-bottom: 2px solid var(--inceptia-accent);
+	padding-bottom: 9px;
+}
+
+[data-theme="light"] .form-tab-content .tab-pane,
+:root:not([data-theme="dark"]) .form-tab-content .tab-pane {
+	padding-bottom: 16px;
+}
+
+/* Address & Contact Cards */
+[data-theme="light"] .address-box,
+[data-theme="light"] .contact-box,
+:root:not([data-theme="dark"]) .address-box,
+:root:not([data-theme="dark"]) .contact-box {
+	background-color: var(--inceptia-surface);
+	border: 1px solid var(--inceptia-border);
+	border-radius: var(--inceptia-card-radius);
+	padding: 14px 16px;
+	margin-bottom: 10px;
+	transition: border-color 0.15s ease;
+}
+
+[data-theme="light"] .address-box:hover,
+[data-theme="light"] .contact-box:hover,
+:root:not([data-theme="dark"]) .address-box:hover,
+:root:not([data-theme="dark"]) .contact-box:hover {
+	border-color: #b8c7d9;
+}
+
+/* CRM Open Activities (Prospect, Lead, Opportunity) */
+[data-theme="light"] .open-activities .new-btn,
+[data-theme="light"] .notes-section .new-btn,
+:root:not([data-theme="dark"]) .open-activities .new-btn,
+:root:not([data-theme="dark"]) .notes-section .new-btn {
+	padding-bottom: 12px !important;
+	text-align: right;
+}
+
+[data-theme="light"] .open-activities .new-btn .btn,
+[data-theme="light"] .notes-section .new-note-btn,
+:root:not([data-theme="dark"]) .open-activities .new-btn .btn,
+:root:not([data-theme="dark"]) .notes-section .new-note-btn {
+	background-color: var(--inceptia-surface);
+	border: 1px solid var(--inceptia-border);
+	border-radius: var(--inceptia-control-radius);
+	color: var(--inceptia-text-primary);
+	font-size: 12.5px;
+	font-weight: 500;
+	padding: 5px 11px;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="light"] .open-activities .new-btn .btn:hover,
+[data-theme="light"] .notes-section .new-note-btn:hover,
+:root:not([data-theme="dark"]) .open-activities .new-btn .btn:hover,
+:root:not([data-theme="dark"]) .notes-section .new-note-btn:hover {
+	background-color: var(--inceptia-row-hover);
+	border-color: #b8c7d9;
+}
+
+[data-theme="light"] .open-activities .section-body,
+:root:not([data-theme="dark"]) .open-activities .section-body {
+	display: grid !important;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	padding-top: 0;
+	margin-top: 0 !important;
+}
+
+@media (max-width: 767px) {
+	[data-theme="light"] .open-activities .section-body,
+	:root:not([data-theme="dark"]) .open-activities .section-body {
+		grid-template-columns: 1fr;
+	}
+}
+
+[data-theme="light"] .open-activities .open-tasks,
+[data-theme="light"] .open-activities .open-events,
+:root:not([data-theme="dark"]) .open-activities .open-tasks,
+:root:not([data-theme="dark"]) .open-activities .open-events {
+	width: 100% !important;
+	padding: 0 !important;
+	border: 1px solid var(--inceptia-border);
+	border-radius: var(--inceptia-card-radius);
+	background-color: var(--inceptia-surface);
+	overflow: hidden;
+}
+
+[data-theme="light"] .open-activities .open-section-head,
+:root:not([data-theme="dark"]) .open-activities .open-section-head {
+	background-color: var(--inceptia-header-bg);
+	color: var(--inceptia-text-header);
+	font-size: 12px;
+	font-weight: 600;
+	padding: 8px 12px;
+	min-height: 34px;
+	border-bottom: 1px solid var(--inceptia-border);
+	display: flex;
+	align-items: center;
+}
+
+[data-theme="light"] .open-activities .open-section-head span,
+:root:not([data-theme="dark"]) .open-activities .open-section-head span {
+	margin-left: 0 !important;
+}
+
+[data-theme="light"] .open-activities .single-activity,
+:root:not([data-theme="dark"]) .open-activities .single-activity {
+	border: none !important;
+	border-bottom: 1px solid var(--inceptia-grid-line) !important;
+	padding: 10px 12px !important;
+	min-height: auto;
+}
+
+[data-theme="light"] .open-activities .single-activity:last-child,
+:root:not([data-theme="dark"]) .open-activities .single-activity:last-child {
+	border-bottom: none !important;
+}
+
+[data-theme="light"] .open-activities .single-activity.no-activity,
+:root:not([data-theme="dark"]) .open-activities .single-activity.no-activity {
+	padding: 24px 12px !important;
+	font-size: 12.5px;
+	color: var(--inceptia-text-muted);
+	text-align: center;
+}
+
+/* CRM Notes / Comments Tab (fix legacy BS3 col-xs-* layout) */
+[data-theme="light"] .notes-section,
+:root:not([data-theme="dark"]) .notes-section {
+	padding: 0;
+	width: 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+[data-theme="light"] .notes-section .comment-content,
+:root:not([data-theme="dark"]) .notes-section .comment-content {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 0;
+	padding: 12px 14px !important;
+	border: 1px solid var(--inceptia-border);
+	border-bottom: none;
+	background-color: var(--inceptia-surface);
+}
+
+[data-theme="light"] .notes-section .comment-content:first-child,
+:root:not([data-theme="dark"]) .notes-section .comment-content:first-child {
+	border-top-left-radius: var(--inceptia-card-radius);
+	border-top-right-radius: var(--inceptia-card-radius);
+}
+
+[data-theme="light"] .notes-section .comment-content:last-child,
+:root:not([data-theme="dark"]) .notes-section .comment-content:last-child {
+	border-bottom: 1px solid var(--inceptia-border);
+	border-bottom-left-radius: var(--inceptia-card-radius);
+	border-bottom-right-radius: var(--inceptia-card-radius);
+}
+
+[data-theme="light"] .notes-section .comment-content .head,
+:root:not([data-theme="dark"]) .notes-section .comment-content .head {
+	flex: 0 0 210px;
+	max-width: 210px;
+	margin-bottom: 0 !important;
+}
+
+[data-theme="light"] .notes-section .comment-content .head > .row,
+:root:not([data-theme="dark"]) .notes-section .comment-content .head > .row {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: 8px;
+	margin: 0;
+}
+
+[data-theme="light"] .notes-section .comment-content .content,
+:root:not([data-theme="dark"]) .notes-section .comment-content .content {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 13px;
+	color: var(--inceptia-text-primary);
+}
+
+[data-theme="light"] .notes-section .comment-content > .text-right,
+:root:not([data-theme="dark"]) .notes-section .comment-content > .text-right {
+	flex: 0 0 auto;
+	white-space: nowrap;
+	margin-left: auto;
+}
+
+[data-theme="light"] .notes-section .no-activity,
+:root:not([data-theme="dark"]) .notes-section .no-activity {
+	border: 1px solid var(--inceptia-border);
+	border-radius: var(--inceptia-card-radius);
+	background-color: var(--inceptia-surface);
+	padding: 28px 16px !important;
+	min-height: auto;
+	font-size: 12.5px;
+	color: var(--inceptia-text-muted);
+	text-align: center;
 }
 
 /* =========================================================================

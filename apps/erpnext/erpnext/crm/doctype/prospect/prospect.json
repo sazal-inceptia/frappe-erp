@@ -23,8 +23,6 @@
   "website",
   "fax",
   "company",
-  "address_and_contact_section",
-  "column_break_16",
   "contacts_tab",
   "address_html",
   "column_break_18",
@@ -126,17 +124,10 @@
    "label": "Contact HTML"
   },
   {
-   "collapsible": 1,
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "notes_section",
    "fieldtype": "Tab Break",
    "label": "Comments"
-  },
-  {
-   "depends_on": "eval: !doc.__islocal",
-   "fieldname": "address_and_contact_section",
-   "fieldtype": "Section Break",
-   "label": "Address"
   },
   {
    "fieldname": "company",
@@ -172,6 +163,7 @@
    "options": "Prospect Opportunity"
   },
   {
+   "depends_on": "eval:!doc.__islocal",
    "fieldname": "contacts_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
@@ -183,11 +175,8 @@
   {
    "fieldname": "leads",
    "fieldtype": "Table",
+   "label": "Leads",
    "options": "Prospect Lead"
-  },
-  {
-   "fieldname": "column_break_16",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "overview_tab",

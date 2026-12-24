@@ -175,6 +175,8 @@ def _get_blocked_modules(user: str, is_admin: bool) -> set[str]:
 def _is_accountant_only(user_roles: set[str], is_admin: bool, is_boss_demo: bool) -> bool:
 	if is_admin or is_boss_demo:
 		return False
+	if "Accounts & Inventory" in user_roles:
+		return True
 	has_accounts = bool(user_roles & {"Accounts Manager", "Accounts User"})
 	other_module_roles = {
 		"Sales Manager",
@@ -249,14 +251,14 @@ def boot_session(bootinfo):
 				app["dock"] = []
 			else:
 				dock = list(app.get("dock") or [])
-				if not any(d.get("link_to") == "QuickBooks Accounting" for d in dock):
+				if not any(d.get("link_to") == "Accounting Hub" for d in dock):
 					dock.append(
 						{
 							"link_type": "Sidebar",
-							"link_to": "QuickBooks Accounting",
+							"link_to": "Accounting Hub",
 							"url": None,
 							"icon": "calculator-soft",
-							"title": "QuickBooks View",
+							"title": "Accounting Hub",
 						}
 					)
 				app["dock"] = dock
@@ -268,7 +270,7 @@ def boot_session(bootinfo):
 		if is_accountant_only:
 			app["dock"] = []
 			if app_name == "accounting":
-				app["app_route"] = "/desk/quickbooks-accounting"
+				app["app_route"] = "/desk/accounting-hub"
 			else:
 				app["on_apps_screen"] = False
 				continue
@@ -289,7 +291,7 @@ def boot_session(bootinfo):
 	elif is_accountant_only:
 		bootinfo["dock"] = {}
 		bootinfo["inceptia_accountant_only"] = True
-		bootinfo["home_page"] = "/desk/quickbooks-accounting"
+		bootinfo["home_page"] = "/desk/accounting-hub"
 	else:
 		boot_dock = bootinfo.get("dock") or {}
 		hrms_dock = boot_dock.get("hrms")
@@ -310,7 +312,7 @@ def boot_session(bootinfo):
 				},
 			)
 		erp_dock = boot_dock.get("erpnext")
-		if isinstance(erp_dock, list) and not any(d.get("link_to") == "QuickBooks Accounting" for d in erp_dock):
+		if isinstance(erp_dock, list) and not any(d.get("link_to") == "Accounting Hub" for d in erp_dock):
 			acc_idx = next(
 				(idx for idx, d in enumerate(erp_dock) if d.get("link_to") == "Accounts"),
 				0,
@@ -319,18 +321,18 @@ def boot_session(bootinfo):
 				acc_idx + 1,
 				{
 					"link_type": "Sidebar",
-					"link_to": "QuickBooks Accounting",
+					"link_to": "Accounting Hub",
 					"url": None,
 					"icon": "calculator-soft",
-					"title": "QuickBooks View",
+					"title": "Accounting Hub",
 					"hidden": 0,
 				},
 			)
 		if is_accountant_only and isinstance(erp_dock, list):
 			filtered_erp_dock = [
-				d for d in erp_dock if d.get("link_to") in ("QuickBooks Accounting", "Accounts")
+				d for d in erp_dock if d.get("link_to") in ("Accounting Hub", "Accounts")
 			]
-			filtered_erp_dock.sort(key=lambda d: 0 if d.get("link_to") == "QuickBooks Accounting" else 1)
+			filtered_erp_dock.sort(key=lambda d: 0 if d.get("link_to") == "Accounting Hub" else 1)
 			boot_dock["erpnext"] = filtered_erp_dock
 
 	app_data.sort(key=lambda entry: entry.get("sequence_id") or 100)
@@ -382,32 +384,38 @@ def boot_session(bootinfo):
 		accounts_std = module_sidebars.get("Accounts")
 		if accounts_std and accounts_std.get("workspaces"):
 			accounts_std["workspaces"] = [
-				w for w in accounts_std["workspaces"] if w != "QuickBooks Accounting"
+				w for w in accounts_std["workspaces"] if w != "Accounting Hub"
 			]
-		if "QuickBooks Accounting" not in module_sidebars:
-			module_sidebars["QuickBooks Accounting"] = {
-				"name": "QuickBooks Accounting",
+		if "Accounting Hub" not in module_sidebars:
+			module_sidebars["Accounting Hub"] = {
+				"name": "Accounting Hub",
 				"module": "Accounts",
-				"label": "QuickBooks Accounting",
+				"label": "Accounting Hub",
 				"app": "erpnext",
 				"header_icon": "calculator-soft",
 				"module_onboarding": None,
 				"customized": False,
 				"computed": True,
-				"workspaces": ["QuickBooks Accounting"],
+				"workspaces": ["Accounting Hub"],
 				"items": [
-					{"key": "Link|Workspace|QuickBooks Accounting||", "label": "Overview", "link_to": "QuickBooks Accounting", "link_type": "Workspace", "type": "Link", "icon": "house"},
-					{"key": "qb_sales_hdr", "label": "Sales & Customers", "type": "Section Break", "icon": "users", "collapsible": 1, "indent": 1},
+					{"key": "Link|Workspace|Accounting Hub||", "label": "Overview", "link_to": "Accounting Hub", "link_type": "Workspace", "type": "Link", "icon": "house"},
+					{"key": "qb_sales_hdr", "label": "Sales & Customers", "type": "Section Break", "icon": "users", "collapsible": 1, "keep_closed": 1, "indent": 1},
 					{"key": "Link|DocType|Sales Invoice||", "label": "Invoices", "link_to": "Sales Invoice", "link_type": "DocType", "type": "Link", "icon": "file-text", "child": 1},
 					{"key": "Link|DocType|Customer||", "label": "Customers", "link_to": "Customer", "link_type": "DocType", "type": "Link", "icon": "users", "child": 1},
 					{"key": "Link|DocType|Payment Entry||", "label": "Receive / Pay", "link_to": "Payment Entry", "link_type": "DocType", "type": "Link", "icon": "banknote", "child": 1, "route_options": '{"payment_type": ["in", ["Receive", "Pay"]]}'},
 					{"key": "Link|DocType|Process Statement Of Accounts||", "label": "Customer Statement", "link_to": "Process Statement Of Accounts", "link_type": "DocType", "type": "Link", "icon": "file-spreadsheet", "child": 1},
 					{"key": "Link|Report|Customer Ledger Summary||", "label": "Customer Ledger", "link_to": "Customer Ledger Summary", "link_type": "Report", "type": "Link", "icon": "book-open", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
-					{"key": "qb_exp_hdr", "label": "Expenses & Vendors", "type": "Section Break", "icon": "wallet", "collapsible": 1, "indent": 1},
+					{"key": "qb_exp_hdr", "label": "Expenses & Vendors", "type": "Section Break", "icon": "wallet", "collapsible": 1, "keep_closed": 1, "indent": 1},
 					{"key": "Link|DocType|Purchase Invoice||", "label": "Bills", "link_to": "Purchase Invoice", "link_type": "DocType", "type": "Link", "icon": "receipt-text", "child": 1},
 					{"key": "Link|DocType|Supplier||", "label": "Vendors", "link_to": "Supplier", "link_type": "DocType", "type": "Link", "icon": "building-2", "child": 1},
 					{"key": "Link|DocType|Operational Expense Entry||", "label": "Expenses", "link_to": "Operational Expense Entry", "link_type": "DocType", "type": "Link", "icon": "wallet", "child": 1},
-					{"key": "qb_bank_hdr", "label": "Banking & Accounting", "type": "Section Break", "icon": "landmark", "collapsible": 1, "indent": 1},
+					{"key": "qb_inv_hdr", "label": "Products & Inventory", "type": "Section Break", "icon": "package", "collapsible": 1, "keep_closed": 1, "indent": 1},
+					{"key": "Link|DocType|Item||", "label": "Products / Items", "link_to": "Item", "link_type": "DocType", "type": "Link", "icon": "package", "child": 1},
+					{"key": "Link|DocType|Warehouse||", "label": "Warehouses", "link_to": "Warehouse", "link_type": "DocType", "type": "Link", "icon": "warehouse", "child": 1},
+					{"key": "Link|DocType|Stock Entry||", "label": "Stock Entry", "link_to": "Stock Entry", "link_type": "DocType", "type": "Link", "icon": "boxes", "child": 1},
+					{"key": "Link|Report|Stock Balance||", "label": "Stock Balance", "link_to": "Stock Balance", "link_type": "Report", "type": "Link", "icon": "layers", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Stock Ledger Entry"}},
+					{"key": "Link|Report|Stock Ledger||", "label": "Stock Ledger", "link_to": "Stock Ledger", "link_type": "Report", "type": "Link", "icon": "clipboard-list", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Stock Ledger Entry"}},
+					{"key": "qb_bank_hdr", "label": "Banking & Accounting", "type": "Section Break", "icon": "landmark", "collapsible": 1, "keep_closed": 1, "indent": 1},
 					{"key": "Link|DocType|Account||", "label": "Chart of Accounts", "link_to": "Account", "link_type": "DocType", "type": "Link", "icon": "vault", "child": 1},
 					{"key": "Link|Report|Bank Book||", "label": "Bank Book", "link_to": "Bank Book", "link_type": "Report", "type": "Link", "icon": "landmark", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
 					{"key": "Link|Report|Cash Book||", "label": "Cash Book", "link_to": "Cash Book", "link_type": "Report", "type": "Link", "icon": "coins", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
@@ -415,7 +423,7 @@ def boot_session(bootinfo):
 					{"key": "Link|DocType|Bank Statement Import||", "label": "Bank Statement Import", "link_to": "Bank Statement Import", "link_type": "DocType", "type": "Link", "icon": "upload", "child": 1},
 					{"key": "Link|DocType|Bank Reconciliation Tool||", "label": "Bank Reconciliation", "link_to": "Bank Reconciliation Tool", "link_type": "DocType", "type": "Link", "icon": "circle-check", "child": 1},
 					{"key": "Link|DocType|Journal Entry||", "label": "Journal Entries", "link_to": "Journal Entry", "link_type": "DocType", "type": "Link", "icon": "notebook-pen", "child": 1},
-					{"key": "qb_rep_hdr", "label": "Reports", "type": "Section Break", "icon": "sheet", "collapsible": 1, "indent": 1},
+					{"key": "qb_rep_hdr", "label": "Reports", "type": "Section Break", "icon": "sheet", "collapsible": 1, "keep_closed": 1, "indent": 1},
 					{"key": "Link|Report|Profit and Loss Statement||", "label": "Profit and Loss", "link_to": "Profit and Loss Statement", "link_type": "Report", "type": "Link", "icon": "trending-up", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
 					{"key": "Link|Report|Balance Sheet||", "label": "Balance Sheet", "link_to": "Balance Sheet", "link_type": "Report", "type": "Link", "icon": "scale", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "GL Entry"}},
 					{"key": "Link|Report|Accounts Receivable||", "label": "A/R Aging", "link_to": "Accounts Receivable", "link_type": "Report", "type": "Link", "icon": "clock", "child": 1, "report": {"report_type": "Script Report", "ref_doctype": "Sales Invoice"}},
@@ -497,12 +505,12 @@ def boot_session(bootinfo):
 				canonical_shell["Report"][report_name] = "Biometric Attendance"
 
 	if is_accountant_only:
-		qb_sidebar = module_sidebars.get("QuickBooks Accounting")
+		qb_sidebar = module_sidebars.get("Accounting Hub")
 		bootinfo["module_sidebars"] = (
-			{"QuickBooks Accounting": qb_sidebar} if qb_sidebar else {}
+			{"Accounting Hub": qb_sidebar} if qb_sidebar else {}
 		)
 		allowed_reports = bootinfo.get("allowed_reports") or {}
-		qb_extra_reports = {"Bank Book", "Cash Book"}
+		qb_extra_reports = {"Bank Book", "Cash Book", "Stock Balance", "Stock Ledger"}
 		bootinfo["allowed_reports"] = {
 			name: meta
 			for name, meta in allowed_reports.items()
@@ -517,6 +525,9 @@ def boot_session(bootinfo):
 			"Purchase Invoice",
 			"Supplier",
 			"Operational Expense Entry",
+			"Item",
+			"Warehouse",
+			"Stock Entry",
 			"Account",
 			"Bank Account",
 			"Bank Transaction",
@@ -537,8 +548,8 @@ def on_session_creation(login_manager):
 	is_admin = user == "Administrator" or "System Manager" in user_roles
 	is_boss_demo = not is_admin and "Boss Demo" in user_roles
 	if _is_accountant_only(user_roles, is_admin, is_boss_demo):
-		frappe.local.flags.home_page = "/desk/quickbooks-accounting"
-		frappe.local.response["home_page"] = "/desk/quickbooks-accounting"
+		frappe.local.flags.home_page = "/desk/accounting-hub"
+		frappe.local.response["home_page"] = "/desk/accounting-hub"
 
 
 @frappe.whitelist()

@@ -186,13 +186,19 @@ def setup_quickbooks_accounting_workspace():
 		{"type": "Link", "label": "Journal Entries", "link_type": "DocType", "link_to": "Journal Entry"},
 		{"type": "Link", "label": "General Ledger", "link_type": "Report", "link_to": "General Ledger", "is_query_report": 1},
 		{"type": "Link", "label": "Trial Balance", "link_type": "Report", "link_to": "Trial Balance", "is_query_report": 1},
+		{"type": "Card Break", "label": "Products & Inventory"},
+		{"type": "Link", "label": "Products / Items", "link_type": "DocType", "link_to": "Item"},
+		{"type": "Link", "label": "Warehouses", "link_type": "DocType", "link_to": "Warehouse"},
+		{"type": "Link", "label": "Stock Entry", "link_type": "DocType", "link_to": "Stock Entry"},
+		{"type": "Link", "label": "Stock Balance", "link_type": "Report", "link_to": "Stock Balance", "is_query_report": 1},
+		{"type": "Link", "label": "Stock Ledger", "link_type": "Report", "link_to": "Stock Ledger", "is_query_report": 1},
 	]
 
 	shortcuts = [
 		{"label": "Create Invoice", "type": "DocType", "link_to": "Sales Invoice", "doc_view": "New"},
 		{"label": "Record Bill", "type": "DocType", "link_to": "Purchase Invoice", "doc_view": "New"},
 		{"label": "Receive / Pay Payment", "type": "DocType", "link_to": "Payment Entry", "doc_view": "New"},
-		{"label": "Bank Deposit / Transfer", "type": "URL", "url": "/desk/quickbooks-accounting/payment-entry/view/list?payment_type=Internal%20Transfer"},
+		{"label": "Bank Deposit / Transfer", "type": "URL", "url": "/desk/accounting-hub/payment-entry/view/list?payment_type=Internal%20Transfer"},
 		{"label": "Record Expense", "type": "DocType", "link_to": "Operational Expense Entry", "doc_view": "New"},
 		{"label": "Bank Book", "type": "Report", "link_to": "Bank Book", "is_query_report": 1},
 		{"label": "Cash Book", "type": "Report", "link_to": "Cash Book", "is_query_report": 1},
@@ -201,7 +207,7 @@ def setup_quickbooks_accounting_workspace():
 	]
 
 	content = [
-		{"id": "qbh1", "type": "header", "data": {"text": "<span class='h4'><b>Business Overview (QuickBooks View)</b></span>", "col": 12}},
+		{"id": "qbh1", "type": "header", "data": {"text": "<span class='h4'><b>Business Overview</b></span>", "col": 12}},
 		{"id": "qbnc1", "type": "number_card", "data": {"number_card_name": "QB Bank & Cash Balance", "col": 3}},
 		{"id": "qbnc2", "type": "number_card", "data": {"number_card_name": "QB Net Profit (P&L)", "col": 3}},
 		{"id": "qbnc3", "type": "number_card", "data": {"number_card_name": "QB Unpaid Invoices", "col": 3}},
@@ -219,13 +225,14 @@ def setup_quickbooks_accounting_workspace():
 		{"id": "qbsc7", "type": "shortcut", "data": {"shortcut_name": "Profit and Loss", "col": 3}},
 		{"id": "qbsc8", "type": "shortcut", "data": {"shortcut_name": "Balance Sheet", "col": 3}},
 		{"id": "qbh3", "type": "header", "data": {"text": "<span class='h4'><b>Customers, Vendors &amp; Banking</b></span>", "col": 12}},
-		{"id": "qbc1", "type": "card", "data": {"card_name": "Sales & Customers", "col": 4}},
-		{"id": "qbc2", "type": "card", "data": {"card_name": "Expenses & Vendors", "col": 4}},
-		{"id": "qbc3", "type": "card", "data": {"card_name": "Banking & Reports", "col": 4}},
+		{"id": "qbc1", "type": "card", "data": {"card_name": "Sales & Customers", "col": 3}},
+		{"id": "qbc2", "type": "card", "data": {"card_name": "Expenses & Vendors", "col": 3}},
+		{"id": "qbc4", "type": "card", "data": {"card_name": "Products & Inventory", "col": 3}},
+		{"id": "qbc3", "type": "card", "data": {"card_name": "Banking & Reports", "col": 3}},
 	]
 
-	if frappe.db.exists("Workspace", "QuickBooks Accounting"):
-		ws = frappe.get_doc("Workspace", "QuickBooks Accounting")
+	if frappe.db.exists("Workspace", "Accounting Hub"):
+		ws = frappe.get_doc("Workspace", "Accounting Hub")
 		ws.links = []
 		for row in links:
 			ws.append("links", row)
@@ -240,8 +247,8 @@ def setup_quickbooks_accounting_workspace():
 	ws = frappe.get_doc(
 		{
 			"doctype": "Workspace",
-			"title": "QuickBooks Accounting",
-			"label": "QuickBooks Accounting",
+			"title": "Accounting Hub",
+			"label": "Accounting Hub",
 			"module": "Accounts",
 			"icon": "accounting",
 			"public": 1,
@@ -272,7 +279,17 @@ def setup_quickbooks_accounting_permissions():
 		("Bank Reconciliation Tool", "Accounts User", {"read": 1, "write": 1, "create": 1}),
 		("Customer", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
 		("Supplier", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+		("Item", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+		("Warehouse", "Accounts Manager", {"read": 1, "write": 1, "create": 1}),
+		("Stock Entry", "Accounts Manager", {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1}),
+		("Bin", "Accounts Manager", {"read": 1}),
+		("Page", "Accounts Manager", {"read": 1}),
+		("Page", "Accounts User", {"read": 1}),
+		("Stock Settings", "Accounts Manager", {"read": 1}),
+		("Selling Settings", "Accounts Manager", {"read": 1}),
 	]
+	setup_quickbooks_accountant_role()
+
 	for doctype, role, perms in grants:
 		if not frappe.db.exists("DocType", doctype) or not frappe.db.exists("Role", role):
 			continue
@@ -280,10 +297,109 @@ def setup_quickbooks_accounting_permissions():
 		for key, val in perms.items():
 			update_permission_property(doctype, role, 0, key, val)
 
+	qb_extra_for_role = [
+		("Bank Statement Import", {"read": 1, "write": 1, "create": 1, "delete": 1}),
+		("Bank Reconciliation Tool", {"read": 1, "write": 1, "create": 1}),
+		("Customer", {"read": 1, "write": 1, "create": 1}),
+		("Supplier", {"read": 1, "write": 1, "create": 1}),
+		("Item", {"read": 1, "write": 1, "create": 1}),
+		("Warehouse", {"read": 1, "write": 1, "create": 1}),
+		("Stock Entry", {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1}),
+		("Stock Ledger Entry", {"read": 1}),
+		("Bin", {"read": 1}),
+		("Page", {"read": 1}),
+		("Number Card", {"read": 1}),
+		("Stock Settings", {"read": 1}),
+		("Selling Settings", {"read": 1}),
+	]
+	for doctype, perms in qb_extra_for_role:
+		if not frappe.db.exists("DocType", doctype):
+			continue
+		add_permission(doctype, "Accounts & Inventory", 0)
+		for key, val in perms.items():
+			update_permission_property(doctype, "Accounts & Inventory", 0, key, val)
+
 	if frappe.db.exists("User", "accounts@inceptia.tech"):
 		if frappe.db.exists("Company", "Inceptia Technologies Limited"):
 			frappe.defaults.set_user_default("Company", "Inceptia Technologies Limited", user="accounts@inceptia.tech")
 		acc_user = frappe.get_doc("User", "accounts@inceptia.tech")
+		changed = False
 		if any(r.role == "Purchase Manager" for r in acc_user.roles):
 			acc_user.roles = [r for r in acc_user.roles if r.role != "Purchase Manager"]
+			changed = True
+		if not any(r.role == "Accounts & Inventory" for r in acc_user.roles):
+			acc_user.append("roles", {"role": "Accounts & Inventory"})
+			changed = True
+		if changed:
 			acc_user.save(ignore_permissions=True)
+
+
+def setup_quickbooks_accountant_role():
+	"""Create reusable 'Accounts & Inventory' Role and Role Profile with all Accounts + Inventory permissions."""
+	from frappe.permissions import add_permission, update_permission_property
+
+	role_name = "Accounts & Inventory"
+	if not frappe.db.exists("Role", role_name):
+		frappe.get_doc({"doctype": "Role", "role_name": role_name, "desk_access": 1}).insert(
+			ignore_permissions=True
+		)
+
+	# Copy standard Accounts Manager level-0 read permissions onto QuickBooks Accountant
+	perm_keys = ("read", "write", "create", "delete", "submit", "cancel", "amend", "report", "export", "import", "print", "email", "share")
+	acc_doctypes = set(
+		frappe.get_all("DocPerm", filters={"role": "Accounts Manager", "permlevel": 0, "read": 1}, pluck="parent")
+		+ frappe.get_all("Custom DocPerm", filters={"role": "Accounts Manager", "permlevel": 0, "read": 1}, pluck="parent")
+	)
+	for dt in sorted(acc_doctypes):
+		if not frappe.db.exists("DocType", dt):
+			continue
+		if frappe.db.exists("Custom DocPerm", {"parent": dt, "role": role_name, "permlevel": 0}):
+			continue
+		meta = frappe.get_meta(dt)
+		am_perm = next((p for p in meta.permissions if p.role == "Accounts Manager" and (p.permlevel or 0) == 0 and p.read), None)
+		if not am_perm:
+			continue
+		add_permission(dt, role_name, 0)
+		for k in perm_keys:
+			val = 1 if am_perm.get(k) else 0
+			if val:
+				update_permission_property(dt, role_name, 0, k, val)
+
+	# Ensure QuickBooks Accountant can run all 11 QuickBooks Accounting & Inventory reports
+	qb_reports = [
+		"Customer Ledger Summary",
+		"Bank Book",
+		"Cash Book",
+		"Profit and Loss Statement",
+		"Balance Sheet",
+		"Accounts Receivable",
+		"Accounts Payable",
+		"General Ledger",
+		"Trial Balance",
+		"Stock Balance",
+		"Stock Ledger",
+	]
+	for rpt_name in qb_reports:
+		if not frappe.db.exists("Report", rpt_name):
+			continue
+		if not frappe.db.exists("Has Role", {"parent": rpt_name, "parenttype": "Report", "role": role_name}):
+			frappe.get_doc(
+				{
+					"doctype": "Has Role",
+					"parent": rpt_name,
+					"parenttype": "Report",
+					"parentfield": "roles",
+					"role": role_name,
+				}
+			).db_insert()
+
+	# Create Role Profile 'Accounts & Inventory' for 1-click user assignment
+	profile_roles = ["Accounts & Inventory", "Accounts Manager", "Accounts User"]
+	if not frappe.db.exists("Role Profile", role_name):
+		frappe.get_doc(
+			{
+				"doctype": "Role Profile",
+				"role_profile": role_name,
+				"roles": [{"role": r} for r in profile_roles],
+			}
+		).insert(ignore_permissions=True)

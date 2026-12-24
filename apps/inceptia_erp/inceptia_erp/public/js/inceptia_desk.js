@@ -31,7 +31,7 @@
 		if (orig_get_workspaces) {
 			utils.get_workspaces = (keywords) =>
 				orig_get_workspaces(keywords).filter(
-					(r) => r.match === "QuickBooks Accounting"
+					(r) => r.match === "Accounting Hub"
 				);
 		}
 
@@ -44,8 +44,8 @@
 		document.body?.classList.add("inceptia-accountant-only");
 		patch_accountant_search();
 		const path = window.location.pathname.replace(/\/+$/, "");
-		if (path === "/desk" || path === "/app") {
-			frappe.set_route("/desk/quickbooks-accounting");
+		if (path === "/desk" || path === "/app" || path.startsWith("/desk/quickbooks-accounting")) {
+			frappe.set_route("/desk/accounting-hub");
 		}
 	}
 

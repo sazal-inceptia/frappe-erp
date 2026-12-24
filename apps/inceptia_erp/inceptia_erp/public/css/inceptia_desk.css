@@ -107,6 +107,7 @@ body.inceptia-accountant-only .sidebar-header {
 	background-color: var(--inceptia-surface);
 	border: 1px solid var(--inceptia-border);
 	border-radius: var(--inceptia-card-radius);
+	overflow: hidden;
 	margin: 0 16px;
 }
 
@@ -126,7 +127,7 @@ body.inceptia-accountant-only .sidebar-header {
 :root:not([data-theme="dark"]) .frappe-list .list-row-head {
 	background-color: var(--inceptia-header-bg);
 	border-bottom: 1px solid var(--inceptia-border);
-	border-radius: var(--inceptia-card-radius) var(--inceptia-card-radius) 0 0;
+	border-radius: 0;
 	padding: 0 8px;
 	min-height: 34px;
 	height: 34px;
@@ -392,6 +393,18 @@ body.inceptia-accountant-only .sidebar-header {
 	margin: 4px 0;
 }
 
+[data-theme="light"] #page-query-report .page-form .form-control,
+:root:not([data-theme="dark"]) #page-query-report .page-form .form-control {
+	height: 30px;
+	font-size: 12.5px;
+}
+
+[data-theme="light"] #page-query-report .page-form .checkbox,
+:root:not([data-theme="dark"]) #page-query-report .page-form .checkbox {
+	white-space: nowrap;
+	margin-top: 6px;
+}
+
 [data-theme="light"] #page-query-report .report-summary,
 :root:not([data-theme="dark"]) #page-query-report .report-summary {
 	margin: 0 16px 10px 16px;
@@ -404,7 +417,7 @@ body.inceptia-accountant-only .sidebar-header {
 	background-color: var(--inceptia-surface);
 	border: 1px solid var(--inceptia-border);
 	border-radius: var(--inceptia-card-radius) var(--inceptia-card-radius) 0 0;
-	margin: 0 16px;
+	margin: 10px 16px 0 16px;
 	padding: 0;
 	overflow: auto;
 }
@@ -432,36 +445,72 @@ body.inceptia-accountant-only .sidebar-header {
 	background-color: var(--inceptia-surface);
 }
 
+[data-theme="light"] .datatable .dt-header,
 [data-theme="light"] .datatable .dt-header .dt-row-header,
+:root:not([data-theme="dark"]) .datatable .dt-header,
+:root:not([data-theme="dark"]) .datatable .dt-header .dt-row-header {
+	background-color: transparent;
+	border: none;
+	box-shadow: none;
+}
+
 [data-theme="light"] .datatable .dt-header .dt-cell--header,
-[data-theme="light"] .datatable .dt-header .dt-cell--header .dt-cell__content,
-:root:not([data-theme="dark"]) .datatable .dt-header .dt-row-header,
-:root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header,
-:root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header .dt-cell__content {
+:root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header {
 	background-color: var(--inceptia-header-bg);
 	color: var(--inceptia-text-header);
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0;
 	text-transform: none;
-	border-right-color: var(--inceptia-border);
-	border-bottom-color: var(--inceptia-border);
+	border-top: none;
+	border-left: none;
+	border-right: 1px solid var(--inceptia-grid-line);
+	border-bottom: 1px solid var(--inceptia-grid-line);
+	box-shadow: none;
+}
+
+[data-theme="light"] .datatable .dt-header .dt-cell--header .dt-cell__content,
+:root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header .dt-cell__content {
+	background-color: transparent;
+	color: var(--inceptia-text-header);
+	font-size: 12px;
+	font-weight: 600;
+	border: none;
+	box-shadow: none;
 }
 
 [data-theme="light"] .datatable .dt-row-filter .dt-cell,
 :root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-cell {
 	background-color: var(--inceptia-surface);
-	border-right-color: var(--inceptia-grid-line);
-	border-bottom-color: var(--inceptia-border);
+	border-top: none !important;
+	border-left: none !important;
+	border-right: 1px solid var(--inceptia-grid-line);
+	border-bottom: 1px solid var(--inceptia-grid-line);
+}
+
+[data-theme="light"] .datatable .dt-scrollable,
+:root:not([data-theme="dark"]) .datatable .dt-scrollable {
+	border-top: none !important;
+}
+
+[data-theme="light"] .datatable .dt-row-filter .dt-cell__content,
+:root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-cell__content {
+	display: flex;
+	align-items: center;
+	padding: 3px 6px;
 }
 
 [data-theme="light"] .datatable .dt-row-filter .dt-filter.dt-input,
 :root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-filter.dt-input {
-	background-color: #f8fafc;
+	background-color: var(--inceptia-surface);
 	border: 1px solid var(--inceptia-grid-line);
 	border-radius: 4px;
+	height: 22px;
+	line-height: 20px;
+	padding: 1px 6px;
 	font-size: 11.5px;
 	color: var(--inceptia-text-primary);
+	box-shadow: none;
 }
 
 [data-theme="light"] .datatable .dt-row-filter .dt-filter.dt-input:focus,
@@ -472,8 +521,11 @@ body.inceptia-accountant-only .sidebar-header {
 
 [data-theme="light"] .datatable .dt-cell,
 :root:not([data-theme="dark"]) .datatable .dt-cell {
-	border-right-color: var(--inceptia-grid-line);
-	border-bottom-color: var(--inceptia-grid-line);
+	border-top: none !important;
+	border-left: none !important;
+	border-right: 1px solid var(--inceptia-grid-line);
+	border-bottom: 1px solid var(--inceptia-grid-line);
+	box-shadow: none;
 	color: var(--inceptia-text-secondary) !important;
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
@@ -485,13 +537,13 @@ body.inceptia-accountant-only .sidebar-header {
 	color: var(--inceptia-text-muted) !important;
 }
 
-[data-theme="light"] .datatable .dt-row:nth-child(even) .dt-cell:not(.dt-cell--header),
-:root:not([data-theme="dark"]) .datatable .dt-row:nth-child(even) .dt-cell:not(.dt-cell--header) {
+[data-theme="light"] .datatable .dt-scrollable .dt-row:nth-child(even) .dt-cell:not(.dt-cell--header),
+:root:not([data-theme="dark"]) .datatable .dt-scrollable .dt-row:nth-child(even) .dt-cell:not(.dt-cell--header) {
 	background-color: var(--inceptia-row-alt);
 }
 
-[data-theme="light"] .datatable .dt-row:hover .dt-cell:not(.dt-cell--header),
-:root:not([data-theme="dark"]) .datatable .dt-row:hover .dt-cell:not(.dt-cell--header) {
+[data-theme="light"] .datatable .dt-scrollable .dt-row:hover .dt-cell:not(.dt-cell--header),
+:root:not([data-theme="dark"]) .datatable .dt-scrollable .dt-row:hover .dt-cell:not(.dt-cell--header) {
 	background-color: var(--inceptia-row-hover);
 }
 

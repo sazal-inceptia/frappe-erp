@@ -126,7 +126,7 @@ frappe.query_reports["Sales Analytics"] = {
 				{ value: "non-zeros", label: __("Non-Zeros") },
 				{ value: "total", label: __("Total Only") },
 			],
-			default: "select",
+			default: "non-zeros",
 			reqd: 1,
 		},
 		{
@@ -146,8 +146,15 @@ frappe.query_reports["Sales Analytics"] = {
 					if (data_doctype != tree_type) return;
 
 					const row_name = data[2].content;
-					const raw_data = frappe.query_report.chart.data;
-					const new_datasets = raw_data.datasets;
+					const tree_type_cols = { Customer: 2, Supplier: 2, Item: 3 }[tree_type] || 1;
+					const slice_at = { Customer: 4, Item: 5 }[tree_type] || 3;
+					const raw_data = frappe.query_report.chart?.data || {
+						labels: frappe.query_report.columns
+							.slice(tree_type_cols, -1)
+							.map((col) => col.label || col.name),
+						datasets: [],
+					};
+					const new_datasets = raw_data.datasets.slice();
 					const element_found = new_datasets.some((element, index, array) => {
 						if (element.name == row_name) {
 							array.splice(index, 1);
@@ -155,7 +162,6 @@ frappe.query_reports["Sales Analytics"] = {
 						}
 						return false;
 					});
-					const slice_at = { Customer: 4, Item: 5 }[tree_type] || 3;
 
 					if (!element_found) {
 						new_datasets.push({
@@ -168,9 +174,30 @@ frappe.query_reports["Sales Analytics"] = {
 						labels: raw_data.labels,
 						datasets: new_datasets,
 					};
-					const new_options = Object.assign({}, frappe.query_report.chart_options, {
-						data: new_data,
-					});
+
+					if (!new_datasets.length) {
+						frappe.query_report.$chart.empty().hide();
+						frappe.query_report.raw_chart_data = new_data;
+						if (frappe.query_report.chart) {
+							frappe.query_report.chart.data = new_data;
+						}
+						return;
+					}
+
+					const new_options = Object.assign(
+						{
+							type: "line",
+							height: 280,
+							axisOptions: {
+								shortenYAxisNumbers: 1,
+								numberFormatter: frappe.utils.format_chart_axis_number,
+							},
+						},
+						frappe.query_report.chart_options,
+						{
+							data: new_data,
+						}
+					);
 					frappe.query_report.render_chart(new_options);
 
 					frappe.query_report.raw_chart_data = new_data;

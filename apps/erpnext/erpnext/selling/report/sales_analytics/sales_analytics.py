@@ -30,7 +30,11 @@ def execute(filters=None):
 			output = append_report(dt, output, Analytics(filters).run())
 		return output
 	else:
-		return Analytics(filters).run()
+		columns, data, message, chart, report_summary, skip_total_row = Analytics(filters).run()
+		# Avoid rendering frappe-charts with empty datasets, which produces invalid SVG path errors
+		if chart and not chart.get("data", {}).get("datasets"):
+			chart = None
+		return columns, data, message, chart, report_summary, skip_total_row
 
 
 def append_report(dt, org, new):

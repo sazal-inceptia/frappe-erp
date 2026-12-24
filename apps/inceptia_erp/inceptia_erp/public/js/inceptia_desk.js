@@ -40,14 +40,61 @@
 	}
 
 	function apply_accountant_mode() {
-		if (!window.frappe?.boot?.inceptia_accountant_only) return;
-		document.body?.classList.add("inceptia-accountant-only");
-		patch_accountant_search();
+		const is_accountant_only = Boolean(window.frappe?.boot?.inceptia_accountant_only);
+		const default_route =
+			window.frappe?.boot?.inceptia_default_route ||
+			(is_accountant_only ? "/desk/accounting-hub" : null);
+
+		if (is_accountant_only) {
+			document.body?.classList.add("inceptia-accountant-only");
+			patch_accountant_search();
+		}
+
+		if (!default_route) return;
+
 		const path = window.location.pathname.replace(/\/+$/, "");
-		if (path === "/desk" || path === "/app" || path.startsWith("/desk/quickbooks-accounting")) {
-			frappe.set_route("/desk/accounting-hub");
+		if (
+			path === "" ||
+			path === "/desk" ||
+			path === "/app" ||
+			path === "/desk/desktop" ||
+			path === "/desk/home" ||
+			path.startsWith("/desk/quickbooks-accounting")
+		) {
+			frappe.set_route(default_route);
 		}
 	}
+
+	function clear_stale_desktop_route() {
+		const default_route =
+			window.frappe?.boot?.inceptia_default_route ||
+			(window.frappe?.boot?.inceptia_accountant_only ? "/desk/accounting-hub" : null);
+		if (!default_route) return;
+
+		try {
+			const last = (localStorage.getItem("session_last_route") || "").replace(/\/+$/, "");
+			const path = window.location.pathname.replace(/\/+$/, "");
+			if (
+				path === "/desk/accounting-hub" ||
+				last === "" ||
+				last === "/" ||
+				last === "desktop" ||
+				last === "/desk" ||
+				last === "/app" ||
+				last === "/desk/desktop" ||
+				last === "/desk/home" ||
+				last === "Workspaces/Accounting" ||
+				last.startsWith("quickbooks-accounting") ||
+				last.startsWith("/desk/quickbooks-accounting")
+			) {
+				localStorage.removeItem("session_last_route");
+			}
+		} catch (e) {
+			// ignore storage access errors
+		}
+	}
+
+	clear_stale_desktop_route();
 
 	$(document).on("startup", apply_accountant_mode);
 	if (window.frappe?.router?.on) {

@@ -42,6 +42,7 @@ add_to_apps_screen = [
 after_install = "inceptia_erp.install.after_install"
 after_migrate = ["inceptia_erp.install.after_migrate"]
 boot_session = "inceptia_erp.boot.boot_session"
+before_request = ["inceptia_erp.boot.redirect_to_accounting_hub"]
 on_session_creation = "inceptia_erp.boot.on_session_creation"
 override_whitelisted_methods = {
 	"frappe.apps.get_apps": "inceptia_erp.boot.get_apps",

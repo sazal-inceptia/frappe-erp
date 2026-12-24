@@ -190,6 +190,23 @@ def _is_accountant_only(user_roles: set[str], is_admin: bool, is_boss_demo: bool
 	return has_accounts and not (user_roles & other_module_roles)
 
 
+def _should_redirect_to_accounting_hub(user_roles: set[str], is_admin: bool, is_boss_demo: bool) -> bool:
+	if is_admin or is_boss_demo:
+		return False
+	if _is_accountant_only(user_roles, is_admin, is_boss_demo):
+		return True
+	has_inventory = bool(user_roles & {"Stock Manager", "Stock User"})
+	other_module_roles = {
+		"Sales Manager",
+		"Purchase Manager",
+		"HR Manager",
+		"Projects Manager",
+		"Manufacturing Manager",
+		"Loan Manager",
+	}
+	return has_inventory and not (user_roles & other_module_roles)
+
+
 def boot_session(bootinfo):
 	"""Keep only core modules on Main Desk and enforce role-based app visibility.
 
@@ -286,12 +303,16 @@ def boot_session(bootinfo):
 		if primary_module and primary_module in blocked_modules:
 			app["on_apps_screen"] = False
 
+	if _should_redirect_to_accounting_hub(user_roles, is_admin, is_boss_demo):
+		bootinfo["inceptia_default_route"] = "/desk/accounting-hub"
+		if not bootinfo.get("home_page") or str(bootinfo.get("home_page")).startswith("/"):
+			bootinfo["home_page"] = "desktop"
+
 	if is_boss_demo:
 		bootinfo["dock"] = {}
 	elif is_accountant_only:
 		bootinfo["dock"] = {}
 		bootinfo["inceptia_accountant_only"] = True
-		bootinfo["home_page"] = "/desk/accounting-hub"
 	else:
 		boot_dock = bootinfo.get("dock") or {}
 		hrms_dock = boot_dock.get("hrms")
@@ -541,13 +562,42 @@ def boot_session(bootinfo):
 		]
 
 
+def redirect_to_accounting_hub():
+	"""Server-side 302 redirect so accounts/inventory users land directly on Accounting Hub without flashing Desktop."""
+	req = getattr(frappe.local, "request", None)
+	if not req or req.method != "GET":
+		return
+	if getattr(frappe.local, "is_ajax", False):
+		return
+	accept = req.headers.get("Accept") or ""
+	if "text/html" not in accept:
+		return
+	path = (req.path or "").rstrip("/")
+	if path not in ("", "/desk", "/app", "/desk/desktop", "/desk/home", "/desk/quickbooks-accounting"):
+		return
+	user = getattr(frappe.session, "user", None)
+	if not user or user == "Guest":
+		return
+	user_roles = set(frappe.get_roles(user))
+	is_admin = user == "Administrator" or "System Manager" in user_roles
+	is_boss_demo = not is_admin and "Boss Demo" in user_roles
+	if not _should_redirect_to_accounting_hub(user_roles, is_admin, is_boss_demo):
+		return
+
+	from werkzeug.routing.exceptions import RequestRedirect
+
+	exc = RequestRedirect("/desk/accounting-hub")
+	exc.code = 302
+	raise exc
+
+
 def on_session_creation(login_manager):
-	"""Redirect pure accountant users straight to QuickBooks View on login."""
+	"""Redirect accounts or inventory users straight to Accounting Hub on login."""
 	user = frappe.session.user
 	user_roles = set(frappe.get_roles(user))
 	is_admin = user == "Administrator" or "System Manager" in user_roles
 	is_boss_demo = not is_admin and "Boss Demo" in user_roles
-	if _is_accountant_only(user_roles, is_admin, is_boss_demo):
+	if _should_redirect_to_accounting_hub(user_roles, is_admin, is_boss_demo):
 		frappe.local.flags.home_page = "/desk/accounting-hub"
 		frappe.local.response["home_page"] = "/desk/accounting-hub"
 

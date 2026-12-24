@@ -24,7 +24,9 @@ erpnext.PointOfSale.Controller = class {
 	}
 
 	create_opening_voucher() {
+		if (this.opening_dialog) return;
 		const me = this;
+		let exiting = false;
 		const table_fields = [
 			{
 				fieldname: "mode_of_payment",
@@ -108,7 +110,25 @@ erpnext.PointOfSale.Controller = class {
 				dialog.hide();
 			},
 			primary_action_label: __("Submit"),
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => exit_pos(),
+			onhide: () => {
+				me.opening_dialog = null;
+			},
 		});
+		const exit_pos = () => {
+			if (exiting) return;
+			exiting = true;
+			dialog.hide();
+			const prev_route = frappe.get_prev_route();
+			if (prev_route && prev_route.length && prev_route[0] !== "point-of-sale") {
+				frappe.set_route(prev_route);
+			} else {
+				frappe.set_route("Workspaces", "Selling");
+			}
+		};
+		dialog.get_close_btn().show().off("click").on("click", exit_pos);
+		this.opening_dialog = dialog;
 		dialog.show();
 		const pos_profile_query = () => {
 			return {

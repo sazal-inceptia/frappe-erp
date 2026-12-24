@@ -144,16 +144,40 @@ class MonthName(Function):
 		super().__init__("MONTHNAME", field, alias=alias)
 
 
+def _postgres_extract_sql(func: Function, part: str, **kwargs) -> str:
+	field_kwargs = {**kwargs, "with_alias": False}
+	field_sql = func.args[0].get_sql(**field_kwargs)
+	sql = f"EXTRACT({part} FROM {field_sql})::int"
+	if kwargs.get("with_alias") and func.alias:
+		return format_alias_sql(sql, func.alias, **kwargs)
+	return sql
+
+
 class Quarter(Function):
 	def __init__(self, field, alias=None):
 		super().__init__("QUARTER", field, alias=alias)
+
+	def get_sql(self, **kwargs):
+		if getattr(frappe.db, "db_type", None) == "postgres":
+			return _postgres_extract_sql(self, "QUARTER", **kwargs)
+		return super().get_sql(**kwargs)
 
 
 class Month(Function):
 	def __init__(self, field, alias=None):
 		super().__init__("MONTH", field, alias=alias)
 
+	def get_sql(self, **kwargs):
+		if getattr(frappe.db, "db_type", None) == "postgres":
+			return _postgres_extract_sql(self, "MONTH", **kwargs)
+		return super().get_sql(**kwargs)
+
 
 class Year(Function):
 	def __init__(self, field, alias=None):
 		super().__init__("YEAR", field, alias=alias)
+
+	def get_sql(self, **kwargs):
+		if getattr(frappe.db, "db_type", None) == "postgres":
+			return _postgres_extract_sql(self, "YEAR", **kwargs)
+		return super().get_sql(**kwargs)

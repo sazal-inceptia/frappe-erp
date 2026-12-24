@@ -366,10 +366,17 @@ body.inceptia-accountant-only .sidebar-header {
 }
 
 /* =========================================================================
- * Query / Script Reports & DataTable
- * (Color, typography & border styling ONLY — never alters row height/layout
- *  so DataTable virtual scroll, resize, and inline filters remain intact.)
+ * Query / Script Reports & DataTable (e.g. Lead Details, Balance Sheet)
+ * (Color, typography, container & border styling ONLY — never alters
+ *  DataTable JS-calculated row heights, positions, or resizing.)
  * ========================================================================= */
+[data-theme="light"] #page-query-report .layout-main-section,
+:root:not([data-theme="dark"]) #page-query-report .layout-main-section {
+	background-color: transparent;
+	border: none;
+	box-shadow: none;
+}
+
 [data-theme="light"] #page-query-report .page-form,
 :root:not([data-theme="dark"]) #page-query-report .page-form {
 	background-color: var(--inceptia-surface);
@@ -379,12 +386,50 @@ body.inceptia-accountant-only .sidebar-header {
 	margin: 12px 16px 10px 16px;
 }
 
+[data-theme="light"] #page-query-report .page-form .form-group,
+:root:not([data-theme="dark"]) #page-query-report .page-form .form-group {
+	padding: 0 10px 0 0;
+	margin: 4px 0;
+}
+
+[data-theme="light"] #page-query-report .report-summary,
+:root:not([data-theme="dark"]) #page-query-report .report-summary {
+	margin: 0 16px 10px 16px;
+}
+
+[data-theme="light"] #page-query-report .report-wrapper,
 [data-theme="light"] .report-wrapper,
+:root:not([data-theme="dark"]) #page-query-report .report-wrapper,
 :root:not([data-theme="dark"]) .report-wrapper {
 	background-color: var(--inceptia-surface);
 	border: 1px solid var(--inceptia-border);
-	border-radius: var(--inceptia-card-radius);
+	border-radius: var(--inceptia-card-radius) var(--inceptia-card-radius) 0 0;
 	margin: 0 16px;
+	padding: 0;
+	overflow: auto;
+}
+
+[data-theme="light"] #page-query-report .report-footer,
+:root:not([data-theme="dark"]) #page-query-report .report-footer {
+	background-color: var(--inceptia-surface);
+	border: 1px solid var(--inceptia-border);
+	border-top: none;
+	border-radius: 0 0 var(--inceptia-card-radius) var(--inceptia-card-radius);
+	margin: 0 16px 16px 16px;
+	padding: 8px 14px;
+	font-size: 12px;
+	color: var(--inceptia-text-muted);
+}
+
+[data-theme="light"] .datatable,
+:root:not([data-theme="dark"]) .datatable {
+	--dt-border-color: var(--inceptia-grid-line);
+	--dt-header-cell-bg: var(--inceptia-header-bg);
+	--dt-cell-bg: var(--inceptia-surface);
+	--dt-selection-highlight-color: var(--inceptia-row-hover);
+	--dt-light-bg: var(--inceptia-row-hover);
+	border-radius: 0;
+	background-color: var(--inceptia-surface);
 }
 
 [data-theme="light"] .datatable .dt-header .dt-row-header,
@@ -403,11 +448,33 @@ body.inceptia-accountant-only .sidebar-header {
 	border-bottom-color: var(--inceptia-border);
 }
 
+[data-theme="light"] .datatable .dt-row-filter .dt-cell,
+:root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-cell {
+	background-color: var(--inceptia-surface);
+	border-right-color: var(--inceptia-grid-line);
+	border-bottom-color: var(--inceptia-border);
+}
+
+[data-theme="light"] .datatable .dt-row-filter .dt-filter.dt-input,
+:root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-filter.dt-input {
+	background-color: #f8fafc;
+	border: 1px solid var(--inceptia-grid-line);
+	border-radius: 4px;
+	font-size: 11.5px;
+	color: var(--inceptia-text-primary);
+}
+
+[data-theme="light"] .datatable .dt-row-filter .dt-filter.dt-input:focus,
+:root:not([data-theme="dark"]) .datatable .dt-row-filter .dt-filter.dt-input:focus {
+	background-color: var(--inceptia-surface);
+	border-color: var(--inceptia-accent);
+}
+
 [data-theme="light"] .datatable .dt-cell,
 :root:not([data-theme="dark"]) .datatable .dt-cell {
 	border-right-color: var(--inceptia-grid-line);
 	border-bottom-color: var(--inceptia-grid-line);
-	color: var(--inceptia-text-secondary);
+	color: var(--inceptia-text-secondary) !important;
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 }
@@ -415,7 +482,7 @@ body.inceptia-accountant-only .sidebar-header {
 [data-theme="light"] .datatable .dt-cell--col-0,
 :root:not([data-theme="dark"]) .datatable .dt-cell--col-0 {
 	background-color: var(--inceptia-surface);
-	color: var(--inceptia-text-muted);
+	color: var(--inceptia-text-muted) !important;
 }
 
 [data-theme="light"] .datatable .dt-row:nth-child(even) .dt-cell:not(.dt-cell--header),
@@ -431,7 +498,7 @@ body.inceptia-accountant-only .sidebar-header {
 [data-theme="light"] .datatable .dt-row-totalRow .dt-cell,
 :root:not([data-theme="dark"]) .datatable .dt-row-totalRow .dt-cell {
 	background-color: var(--inceptia-header-bg);
-	color: var(--inceptia-text-primary);
+	color: var(--inceptia-text-primary) !important;
 	font-weight: 600;
 	border-top-color: var(--inceptia-border);
 }

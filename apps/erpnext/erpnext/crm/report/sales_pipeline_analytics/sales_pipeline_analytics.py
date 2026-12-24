@@ -97,11 +97,16 @@ class SalesPipelineAnalytics:
 		opp = frappe.qb.DocType("Opportunity")
 		query = frappe.qb.get_query(
 			"Opportunity",
+			fields=[self.group_by_based_on],
 			filters=self.get_conditions(),
 			ignore_permissions=False,
 		)
 
 		pipeline_field = opp._assign if self.group_by_based_on == "_assign" else opp.sales_stage
+
+		# Drop the initial field (kept only so get_query applies field permissions) to avoid
+		# selecting an unaliased/default column that violates Postgres GROUP BY in Number mode.
+		query._selects = []
 
 		if self.filters.get("based_on") == "Number":
 			self.query_result = (
